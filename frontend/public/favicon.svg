@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <!-- Building structure -->
+  <rect x="6" y="8" width="20" height="18" rx="2.5" fill="#0F4C81" opacity="0.12"/>
+  <rect x="6" y="8" width="20" height="18" rx="2.5" stroke="#0F4C81" stroke-width="1.5" fill="none"/>
+  <!-- Floor lines -->
+  <line x1="6" y1="16" x2="26" y2="16" stroke="#0F4C81" stroke-width="1" opacity="0.3"/>
+  <line x1="6" y1="21" x2="26" y2="21" stroke="#0F4C81" stroke-width="1" opacity="0.3"/>
+  <!-- Location pin -->
+  <path d="M16 4C13.24 4 11 6.13 11 8.75C11 12.5 16 17 16 17C16 17 21 12.5 21 8.75C21 6.13 18.76 4 16 4Z" fill="#0D9488"/>
+  <circle cx="16" cy="8.5" r="2" fill="white"/>
+  <!-- Navigation arrow -->
+  <path d="M21 24L25 28L21 32" stroke="#0D9488" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <line x1="13" y1="28" x2="24" y2="28" stroke="#0D9488" stroke-width="1.8" stroke-linecap="round"/>
+</svg>

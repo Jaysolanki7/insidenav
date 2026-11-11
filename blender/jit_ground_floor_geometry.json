@@ -1,0 +1,4854 @@
+{
+  "building": "Jaipur Institute of Technology (J.I.T.) - College Building",
+  "drawing_no": "JIT/P/2",
+  "architect": "Lawkesh Tiwari Architects P. LTD., Indore",
+  "floor": "Ground Floor",
+  "built_up_area_sqm": 4406.0,
+  "coordinate_system": {
+    "scale_meters_per_point": 0.30303030303030304,
+    "points_per_meter": 3.3,
+    "origin_svg_x": 460.0,
+    "origin_svg_y": 281.0,
+    "blender_unit": "1.0 Meter",
+    "axis_mapping": {
+      "X_blender": "(X_svg - 460.0) / 3.3 (East +)",
+      "Y_blender": "-(Y_svg - 281.0) / 3.3 (North +)",
+      "Z_blender": "Up + (Z=0.0 at FFL)"
+    }
+  },
+  "dimensions": {
+    "total_length_m": 251.52,
+    "total_depth_m": 89.7,
+    "wall_height_m": 3.6,
+    "slab_thickness_m": 0.25,
+    "exterior_wall_thick_m": 0.23,
+    "interior_wall_thick_m": 0.15,
+    "door_height_m": 2.1
+  },
+  "rooms": [
+    {
+      "id": "JIT-GF-ENTRANCE",
+      "name": "Main Entrance Porch",
+      "number": "PORCH",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": 0.606,
+        "y": -14.848
+      },
+      "size": {
+        "width": 13.333,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-FOYER",
+      "name": "Entrance Foyer",
+      "number": "FOYER",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": 1.818,
+        "y": -7.273
+      },
+      "size": {
+        "width": 7.879,
+        "depth": 3.333
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-RECEPTION",
+      "name": "Reception & Helpdesk",
+      "number": "101",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -4.848,
+        "y": -6.061
+      },
+      "size": {
+        "width": 6.061,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-RECEPTION-2",
+      "name": "Reception Counter East",
+      "number": "101A",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": 6.061,
+        "y": -6.667
+      },
+      "size": {
+        "width": 5.455,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ATRIUM",
+      "name": "Central Enatrium",
+      "number": "ATRIUM",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": 0.0,
+        "y": -0.0
+      },
+      "size": {
+        "width": 0.0,
+        "depth": 0.0
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-PRINCIPAL",
+      "name": "Principal Cabin",
+      "number": "102",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -10.606,
+        "y": -6.97
+      },
+      "size": {
+        "width": 6.667,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-SBI-BANK",
+      "name": "S.B.I. Bank",
+      "number": "167",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": 11.818,
+        "y": -7.576
+      },
+      "size": {
+        "width": 6.061,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-MAIN-OFFICE",
+      "name": "Main Office",
+      "number": "141",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -0.303,
+        "y": 13.636
+      },
+      "size": {
+        "width": 12.121,
+        "depth": 6.061
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-103",
+      "name": "Room 103",
+      "number": "103",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -15.455,
+        "y": -6.364
+      },
+      "size": {
+        "width": 4.848,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-104",
+      "name": "Trust Office 104",
+      "number": "104",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -23.939,
+        "y": -13.636
+      },
+      "size": {
+        "width": 4.848,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-TRUST-1",
+      "name": "Trust Office",
+      "number": "T1",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -24.242,
+        "y": -6.364
+      },
+      "size": {
+        "width": 4.848,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-TRUST-2",
+      "name": "Trust Office 2",
+      "number": "T2",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -28.788,
+        "y": -6.061
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-AC-OFFICE",
+      "name": "A/C Office",
+      "number": "140A",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -28.485,
+        "y": 7.273
+      },
+      "size": {
+        "width": 4.848,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-AC-OFFICE-2",
+      "name": "A/C Office 2",
+      "number": "140B",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -19.394,
+        "y": 7.273
+      },
+      "size": {
+        "width": 4.848,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-140",
+      "name": "Room 140",
+      "number": "140",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -23.939,
+        "y": 13.636
+      },
+      "size": {
+        "width": 4.848,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-STAIR-B3-W",
+      "name": "West Staircase",
+      "number": "STAIR",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": -13.939,
+        "y": 3.333
+      },
+      "size": {
+        "width": 0.0,
+        "depth": 0.0
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-STAIR-B3-E",
+      "name": "East Staircase",
+      "number": "STAIR",
+      "category": "ROOM",
+      "block": "BLOCK-3",
+      "center": {
+        "x": 18.485,
+        "y": 3.333
+      },
+      "size": {
+        "width": 0.0,
+        "depth": 0.0
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LAB-7",
+      "name": "Physics Lab-7",
+      "number": "120",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -102.424,
+        "y": 27.273
+      },
+      "size": {
+        "width": 9.091,
+        "depth": 7.273
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LAB-6",
+      "name": "Chemistry Lab-6",
+      "number": "119",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -102.424,
+        "y": 17.879
+      },
+      "size": {
+        "width": 9.091,
+        "depth": 7.273
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LAB-5",
+      "name": "UG LAB-5",
+      "number": "118",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -102.424,
+        "y": 6.97
+      },
+      "size": {
+        "width": 9.697,
+        "depth": 7.879
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LAB-4",
+      "name": "UG LAB-4",
+      "number": "117",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -102.424,
+        "y": -6.364
+      },
+      "size": {
+        "width": 9.697,
+        "depth": 9.091
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LAB-3",
+      "name": "UG LAB-3",
+      "number": "116",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -101.818,
+        "y": -15.455
+      },
+      "size": {
+        "width": 9.697,
+        "depth": 6.061
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LAB-2",
+      "name": "UG LAB-2",
+      "number": "115",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -102.121,
+        "y": -24.848
+      },
+      "size": {
+        "width": 9.697,
+        "depth": 6.061
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-CR-4",
+      "name": "UG CR-4",
+      "number": "131",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -85.758,
+        "y": 6.061
+      },
+      "size": {
+        "width": 8.485,
+        "depth": 6.667
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-CR-5",
+      "name": "UG CR-5",
+      "number": "132",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -68.485,
+        "y": 6.061
+      },
+      "size": {
+        "width": 8.485,
+        "depth": 6.667
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-CR-2",
+      "name": "UG CR-2",
+      "number": "114",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -80.909,
+        "y": -4.848
+      },
+      "size": {
+        "width": 8.485,
+        "depth": 6.061
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-CR-1",
+      "name": "UG CR-1",
+      "number": "113",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -68.788,
+        "y": -4.545
+      },
+      "size": {
+        "width": 8.485,
+        "depth": 6.061
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-GIRLS-COMMON",
+      "name": "Girls Common Room",
+      "number": "121",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -97.879,
+        "y": 39.091
+      },
+      "size": {
+        "width": 7.273,
+        "depth": 4.242
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-DARK-ROOM",
+      "name": "Dark Room",
+      "number": "120A",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -103.333,
+        "y": 34.242
+      },
+      "size": {
+        "width": 4.848,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-STAIR-B1",
+      "name": "Block 1 Staircase",
+      "number": "STAIR",
+      "category": "ROOM",
+      "block": "BLOCK-1",
+      "center": {
+        "x": -85.152,
+        "y": -2.727
+      },
+      "size": {
+        "width": 0.0,
+        "depth": 0.0
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LAB-9",
+      "name": "UG LAB-9",
+      "number": "134",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -59.394,
+        "y": 13.636
+      },
+      "size": {
+        "width": 6.061,
+        "depth": 9.091
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LAB-1",
+      "name": "UG LAB-1",
+      "number": "111",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -59.394,
+        "y": -12.121
+      },
+      "size": {
+        "width": 6.061,
+        "depth": 7.879
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-FACULTY-RM-135",
+      "name": "Faculty Room 135",
+      "number": "135",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -51.818,
+        "y": 17.576
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-FACULTY-RM-136",
+      "name": "Faculty Room 136",
+      "number": "136",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -42.727,
+        "y": 17.576
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-FACULTY-RM-137",
+      "name": "Faculty Room 137",
+      "number": "137",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -37.576,
+        "y": 16.667
+      },
+      "size": {
+        "width": 3.636,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-FACULTY-RM-138",
+      "name": "Faculty Room 138",
+      "number": "138",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -32.424,
+        "y": 17.576
+      },
+      "size": {
+        "width": 3.636,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-PG-CR1",
+      "name": "PG CR-1",
+      "number": "139",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -35.758,
+        "y": 8.788
+      },
+      "size": {
+        "width": 6.061,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-UG-TR1",
+      "name": "UG TR1",
+      "number": "105",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -36.061,
+        "y": -6.061
+      },
+      "size": {
+        "width": 6.061,
+        "depth": 4.848
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-HOD-CIVIL",
+      "name": "HOD Cabin Civil",
+      "number": "110",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -48.182,
+        "y": -17.879
+      },
+      "size": {
+        "width": 5.455,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-BANK-2",
+      "name": "Bank Branch",
+      "number": "109",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -40.606,
+        "y": -17.879
+      },
+      "size": {
+        "width": 5.455,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-FACULTY-CIVIL",
+      "name": "Faculty Civil 107/108",
+      "number": "107",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -34.242,
+        "y": -18.485
+      },
+      "size": {
+        "width": 6.061,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-106",
+      "name": "Room 106",
+      "number": "106",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -31.515,
+        "y": -14.848
+      },
+      "size": {
+        "width": 3.636,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-STAIR-B2",
+      "name": "Block 2 Staircase",
+      "number": "STAIR",
+      "category": "ROOM",
+      "block": "BLOCK-2",
+      "center": {
+        "x": -34.848,
+        "y": 13.636
+      },
+      "size": {
+        "width": 0.0,
+        "depth": 0.0
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-AUDI-HALL",
+      "name": "Audi. Hall",
+      "number": "145",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 43.333,
+        "y": 22.424
+      },
+      "size": {
+        "width": 19.394,
+        "depth": 11.515
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-AUDI-ENTRY",
+      "name": "Auditorium Entrance",
+      "number": "144",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 40.0,
+        "y": 12.121
+      },
+      "size": {
+        "width": 3.636,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-UG-TR3",
+      "name": "UG TR-3",
+      "number": "142",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 22.424,
+        "y": 6.061
+      },
+      "size": {
+        "width": 6.667,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-BOARD-ROOM",
+      "name": "Board Room",
+      "number": "143",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 32.121,
+        "y": 6.364
+      },
+      "size": {
+        "width": 8.485,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-TPO-164",
+      "name": "T.P.O. Office",
+      "number": "164",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 37.879,
+        "y": -8.485
+      },
+      "size": {
+        "width": 5.455,
+        "depth": 4.848
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-TPO-165",
+      "name": "T.P.O. Cabin",
+      "number": "165",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 31.515,
+        "y": -4.545
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-TPO-165A",
+      "name": "T.P.O. 165A",
+      "number": "165A",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 22.727,
+        "y": -6.97
+      },
+      "size": {
+        "width": 3.636,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-TOILET-166",
+      "name": "Toilets",
+      "number": "166",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 19.091,
+        "y": -3.636
+      },
+      "size": {
+        "width": 3.636,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-163",
+      "name": "Room 163",
+      "number": "163",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 35.758,
+        "y": -14.545
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-162",
+      "name": "Room 162",
+      "number": "162",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 36.667,
+        "y": -18.485
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-161",
+      "name": "Room 161",
+      "number": "161",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 40.909,
+        "y": -18.485
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-160",
+      "name": "Room 160",
+      "number": "160",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 46.364,
+        "y": -18.182
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-159",
+      "name": "Room 159",
+      "number": "159",
+      "category": "ROOM",
+      "block": "BLOCK-4",
+      "center": {
+        "x": 53.636,
+        "y": -18.485
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-146",
+      "name": "Room 146",
+      "number": "146",
+      "category": "ROOM",
+      "block": "BLOCK-5",
+      "center": {
+        "x": 60.606,
+        "y": 8.182
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 4.848
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-147",
+      "name": "Room 147",
+      "number": "147",
+      "category": "ROOM",
+      "block": "BLOCK-5",
+      "center": {
+        "x": 72.727,
+        "y": 2.424
+      },
+      "size": {
+        "width": 4.848,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-148",
+      "name": "Room 148",
+      "number": "148",
+      "category": "ROOM",
+      "block": "BLOCK-5",
+      "center": {
+        "x": 71.515,
+        "y": 7.273
+      },
+      "size": {
+        "width": 7.879,
+        "depth": 6.061
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-149",
+      "name": "Room 149",
+      "number": "149",
+      "category": "ROOM",
+      "block": "BLOCK-5",
+      "center": {
+        "x": 87.273,
+        "y": 7.273
+      },
+      "size": {
+        "width": 7.879,
+        "depth": 6.061
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-156",
+      "name": "Room 156",
+      "number": "156",
+      "category": "ROOM",
+      "block": "BLOCK-5",
+      "center": {
+        "x": 70.303,
+        "y": -5.758
+      },
+      "size": {
+        "width": 7.273,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-155",
+      "name": "Room 155",
+      "number": "155",
+      "category": "ROOM",
+      "block": "BLOCK-5",
+      "center": {
+        "x": 82.727,
+        "y": -5.758
+      },
+      "size": {
+        "width": 7.273,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-157",
+      "name": "Room 157",
+      "number": "157",
+      "category": "ROOM",
+      "block": "BLOCK-5",
+      "center": {
+        "x": 61.212,
+        "y": -3.333
+      },
+      "size": {
+        "width": 3.636,
+        "depth": 3.03
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-158",
+      "name": "Room 158",
+      "number": "158",
+      "category": "ROOM",
+      "block": "BLOCK-5",
+      "center": {
+        "x": 60.909,
+        "y": -13.939
+      },
+      "size": {
+        "width": 4.242,
+        "depth": 3.636
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-150A",
+      "name": "Room 150 A",
+      "number": "150 A",
+      "category": "ROOM",
+      "block": "EAST-WING",
+      "center": {
+        "x": 103.03,
+        "y": 25.152
+      },
+      "size": {
+        "width": 7.273,
+        "depth": 7.273
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-151A",
+      "name": "Room 151 A",
+      "number": "151 A",
+      "category": "ROOM",
+      "block": "EAST-WING",
+      "center": {
+        "x": 103.333,
+        "y": 11.212
+      },
+      "size": {
+        "width": 7.273,
+        "depth": 7.273
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-152",
+      "name": "Room 152",
+      "number": "152",
+      "category": "ROOM",
+      "block": "EAST-WING",
+      "center": {
+        "x": 103.03,
+        "y": -9.091
+      },
+      "size": {
+        "width": 7.273,
+        "depth": 9.091
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-ROOM-154",
+      "name": "Room 154",
+      "number": "154",
+      "category": "ROOM",
+      "block": "EAST-WING",
+      "center": {
+        "x": 103.333,
+        "y": -26.061
+      },
+      "size": {
+        "width": 7.273,
+        "depth": 7.879
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-PG-LAB-1",
+      "name": "PG LAB-1",
+      "number": "124",
+      "category": "ROOM",
+      "block": "NW-WING",
+      "center": {
+        "x": -124.242,
+        "y": 53.03
+      },
+      "size": {
+        "width": 7.879,
+        "depth": 4.848
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-UG-LAB-8",
+      "name": "UG LAB-8",
+      "number": "125",
+      "category": "ROOM",
+      "block": "NW-WING",
+      "center": {
+        "x": -110.0,
+        "y": 52.727
+      },
+      "size": {
+        "width": 7.879,
+        "depth": 4.848
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-UG-CR-3",
+      "name": "UG CR-3",
+      "number": "126",
+      "category": "ROOM",
+      "block": "NW-WING",
+      "center": {
+        "x": -97.273,
+        "y": 53.03
+      },
+      "size": {
+        "width": 7.879,
+        "depth": 4.848
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-DIP-LAB-1",
+      "name": "Diploma Lab 1",
+      "number": "127",
+      "category": "ROOM",
+      "block": "NW-WING",
+      "center": {
+        "x": -86.97,
+        "y": 53.03
+      },
+      "size": {
+        "width": 8.485,
+        "depth": 4.848
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-DIP-SEM-1",
+      "name": "Dip Seminar Hall-1",
+      "number": "128",
+      "category": "ROOM",
+      "block": "NW-WING",
+      "center": {
+        "x": -72.424,
+        "y": 52.727
+      },
+      "size": {
+        "width": 8.485,
+        "depth": 4.848
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-UG-SEM-2",
+      "name": "UG Seminar Hall-2",
+      "number": "129",
+      "category": "ROOM",
+      "block": "NW-WING",
+      "center": {
+        "x": -71.212,
+        "y": 36.97
+      },
+      "size": {
+        "width": 8.485,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-LANG-LAB",
+      "name": "Language Lab",
+      "number": "130",
+      "category": "ROOM",
+      "block": "NW-WING",
+      "center": {
+        "x": -83.636,
+        "y": 37.879
+      },
+      "size": {
+        "width": 7.879,
+        "depth": 5.455
+      },
+      "door": null
+    },
+    {
+      "id": "JIT-GF-PG-TR-1",
+      "name": "PG TR 1",
+      "number": "130A",
+      "category": "ROOM",
+      "block": "NW-WING",
+      "center": {
+        "x": -87.576,
+        "y": 33.333
+      },
+      "size": {
+        "width": 5.455,
+        "depth": 4.242
+      },
+      "door": null
+    }
+  ],
+  "columns": [
+    {
+      "center": {
+        "x": 30.188,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 65.606,
+        "y": 9.509
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 42.079,
+        "y": 9.527
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 35.097,
+        "y": 9.527
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 58.388,
+        "y": 13.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": 13.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 42.315,
+        "y": 13.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 26.461,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 30.188,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 26.461,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 42.079,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 38.697,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 58.624,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 65.37,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 65.897,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 21.57,
+        "y": 9.4
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 21.57,
+        "y": 2.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 21.279,
+        "y": 2.473
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 21.279,
+        "y": 9.345
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 65.37,
+        "y": 5.964
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 65.897,
+        "y": 11.618
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 58.624,
+        "y": 5.964
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 42.079,
+        "y": 9.527
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": 13.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 42.315,
+        "y": 13.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": 16.055
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 65.442,
+        "y": 26.636
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 65.442,
+        "y": 15.818
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 65.606,
+        "y": 23.018
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 65.606,
+        "y": 19.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 61.988,
+        "y": 26.473
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 58.315,
+        "y": 26.473
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 54.315,
+        "y": 26.473
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 50.279,
+        "y": 26.473
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 46.279,
+        "y": 26.473
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 61.988,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 58.315,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 54.315,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 50.279,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 46.279,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.36,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 42.479,
+        "y": 26.473
+      },
+      "size": {
+        "width": 0.33,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 42.479,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.33,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 38.697,
+        "y": 26.473
+      },
+      "size": {
+        "width": 0.33,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 38.697,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.33,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 35.261,
+        "y": 26.636
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": 23.018
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": 19.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 110.17,
+        "y": -29.855
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": 98.279,
+        "y": -29.982
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 104.224,
+        "y": -30.091
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 110.17,
+        "y": -25.309
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": 109.933,
+        "y": -20.545
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 104.224,
+        "y": -20.545
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 98.515,
+        "y": -20.545
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 109.933,
+        "y": -10.982
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 104.224,
+        "y": -10.982
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 98.515,
+        "y": -10.982
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 109.933,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 104.224,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 98.515,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 98.279,
+        "y": -25.309
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": 110.17,
+        "y": -15.764
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 98.279,
+        "y": -15.764
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 110.17,
+        "y": -6.2
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 98.279,
+        "y": -6.2
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 94.552,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 89.661,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 94.552,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 89.661,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 94.552,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 88.606,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 82.679,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 77.77,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 71.842,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 65.897,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 83.715,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 83.715,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 77.77,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 77.77,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 71.842,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 71.842,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 110.17,
+        "y": 7.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 109.933,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 104.224,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 98.515,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 110.17,
+        "y": 21.582
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 98.279,
+        "y": 7.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 65.37,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 65.606,
+        "y": -19.782
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.36
+      }
+    },
+    {
+      "center": {
+        "x": 62.006,
+        "y": -19.836
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 58.388,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 58.388,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 54.715,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 51.042,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 47.37,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 43.697,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 39.988,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": -19.782
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.36
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": -16.109
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": 54.715,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 51.042,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 47.37,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 43.697,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 39.988,
+        "y": -16.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 35.315,
+        "y": -12.382
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 42.188,
+        "y": -12.382
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 65.606,
+        "y": -12.145
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": 58.388,
+        "y": -12.145
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": 65.37,
+        "y": -5.091
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 58.624,
+        "y": -5.091
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 58.624,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 30.188,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 26.461,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 21.57,
+        "y": -8.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 35.079,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 30.188,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 26.461,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": 21.57,
+        "y": -1.545
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": 38.697,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 42.079,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 42.315,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -59.848,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -60.376,
+        "y": 9.4
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -60.376,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.376,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.376,
+        "y": -8.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": -19.782
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.36
+      }
+    },
+    {
+      "center": {
+        "x": -56.467,
+        "y": -19.836
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -52.867,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -52.867,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -49.194,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -45.521,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -41.867,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -38.194,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -34.467,
+        "y": -19.727
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -29.576,
+        "y": -19.782
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.36
+      }
+    },
+    {
+      "center": {
+        "x": -29.576,
+        "y": -16.109
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -49.194,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -45.521,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -41.867,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -38.194,
+        "y": -15.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -34.467,
+        "y": -16.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -29.812,
+        "y": -12.382
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -36.685,
+        "y": -12.382
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": -12.145
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": -52.867,
+        "y": -12.145
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": -59.848,
+        "y": -5.091
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -53.103,
+        "y": -5.091
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -53.103,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -29.576,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -24.667,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -20.958,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -16.048,
+        "y": -8.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -29.576,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -24.667,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -20.958,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -16.048,
+        "y": -1.545
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -33.176,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -36.558,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -59.848,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": 20.636
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.33
+      }
+    },
+    {
+      "center": {
+        "x": -56.467,
+        "y": 20.691
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -52.867,
+        "y": 20.582
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -52.867,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -49.194,
+        "y": 20.582
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -45.521,
+        "y": 20.582
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -41.867,
+        "y": 20.582
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -38.194,
+        "y": 20.582
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -34.467,
+        "y": 20.582
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -29.576,
+        "y": 20.636
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.33
+      }
+    },
+    {
+      "center": {
+        "x": -29.576,
+        "y": 16.964
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -49.194,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -45.521,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -41.867,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -38.194,
+        "y": 16.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -34.467,
+        "y": 17.164
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -29.812,
+        "y": 13.236
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -36.685,
+        "y": 13.236
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": 13.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -52.867,
+        "y": 13.0
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -59.848,
+        "y": 5.964
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -53.103,
+        "y": 5.964
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -53.103,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -29.576,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -24.667,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -20.958,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -16.048,
+        "y": 9.4
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -29.576,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -24.667,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -20.958,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -16.048,
+        "y": 2.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -33.176,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -36.558,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -36.794,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -36.794,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": -29.855
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": -92.758,
+        "y": -29.982
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": -30.091
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": -25.309
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -104.412,
+        "y": -20.545
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": -20.545
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.994,
+        "y": -20.545
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -104.412,
+        "y": -10.982
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": -10.982
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.994,
+        "y": -10.982
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -104.412,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.994,
+        "y": -1.436
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.758,
+        "y": -25.309
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": -15.764
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -92.758,
+        "y": -15.764
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": -6.2
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -92.758,
+        "y": -6.2
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -104.412,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.994,
+        "y": 2.291
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -104.412,
+        "y": 11.855
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": 11.855
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.867,
+        "y": 11.855
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -89.03,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -84.139,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -89.03,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -84.139,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": 7.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -92.758,
+        "y": 7.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -104.412,
+        "y": 12.145
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": 12.145
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.867,
+        "y": 12.145
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -89.03,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -89.03,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -83.103,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -83.103,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -77.158,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -77.158,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -72.267,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -72.267,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -66.321,
+        "y": 9.291
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -66.321,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.376,
+        "y": 9.4
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -60.376,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.376,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.376,
+        "y": -8.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -78.194,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -78.194,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -72.267,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -72.267,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -66.321,
+        "y": -1.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -66.321,
+        "y": -8.418
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": 17.091
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.44
+      }
+    },
+    {
+      "center": {
+        "x": -92.758,
+        "y": 17.091
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": 26.455
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -92.758,
+        "y": 26.455
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": 21.691
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.703,
+        "y": 31.236
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -104.412,
+        "y": 21.691
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -104.412,
+        "y": 31.236
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.867,
+        "y": 31.236
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.994,
+        "y": 21.691
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": 32.6
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.47
+      }
+    },
+    {
+      "center": {
+        "x": -100.23,
+        "y": 31.6
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.36
+      }
+    },
+    {
+      "center": {
+        "x": -97.194,
+        "y": 31.527
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -94.048,
+        "y": 31.527
+      },
+      "size": {
+        "width": 0.44,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -104.648,
+        "y": 36.436
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -104.485,
+        "y": 41.309
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -100.23,
+        "y": 36.255
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -97.467,
+        "y": 36.436
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.939,
+        "y": 36.436
+      },
+      "size": {
+        "width": 0.62,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -92.867,
+        "y": 41.309
+      },
+      "size": {
+        "width": 0.47,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.521,
+        "y": 41.309
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": 21.279,
+        "y": -1.6
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 21.279,
+        "y": -8.473
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": 82.679,
+        "y": 2.527
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -128.812,
+        "y": 48.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -115.776,
+        "y": 48.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -102.721,
+        "y": 48.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -89.685,
+        "y": 48.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -88.976,
+        "y": 43.709
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -76.63,
+        "y": 48.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -124.503,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -120.085,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -111.448,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -107.048,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.412,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -93.994,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -85.376,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -80.939,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -72.539,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -68.358,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -64.176,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -84.903,
+        "y": 43.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -80.721,
+        "y": 43.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -84.903,
+        "y": 31.527
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -80.721,
+        "y": 31.527
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -72.539,
+        "y": 43.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -68.358,
+        "y": 43.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -64.176,
+        "y": 43.891
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -72.539,
+        "y": 31.527
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -68.358,
+        "y": 31.527
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -64.176,
+        "y": 31.527
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -128.812,
+        "y": 53.255
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -115.776,
+        "y": 53.255
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -102.721,
+        "y": 53.255
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -89.685,
+        "y": 53.255
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -76.63,
+        "y": 53.255
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": 53.255
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": 48.127
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": 43.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": 37.709
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": 31.764
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -76.63,
+        "y": 37.709
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.73
+      }
+    },
+    {
+      "center": {
+        "x": -76.63,
+        "y": 43.655
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -76.63,
+        "y": 31.764
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -128.812,
+        "y": 58.436
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -60.085,
+        "y": 58.436
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -124.503,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -120.085,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -111.448,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -107.048,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -98.412,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -93.994,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -85.376,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -80.939,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -115.776,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -102.721,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -89.667,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -76.63,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.73,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -72.539,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -68.358,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -64.176,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.69,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -128.812,
+        "y": 48.073
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -136.558,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -136.558,
+        "y": 43.891
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -131.685,
+        "y": 47.891
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -132.848,
+        "y": 43.891
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -128.812,
+        "y": 53.255
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -136.558,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -128.812,
+        "y": 58.436
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -133.067,
+        "y": 58.618
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    },
+    {
+      "center": {
+        "x": -88.739,
+        "y": 31.764
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.69
+      }
+    },
+    {
+      "center": {
+        "x": -88.739,
+        "y": 35.6
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -88.739,
+        "y": 39.818
+      },
+      "size": {
+        "width": 0.25,
+        "depth": 0.58
+      }
+    },
+    {
+      "center": {
+        "x": -136.594,
+        "y": 53.345
+      },
+      "size": {
+        "width": 0.58,
+        "depth": 0.25
+      }
+    }
+  ],
+  "features": {
+    "enatrium": {
+      "center": {
+        "x": 0.0,
+        "y": 0.0
+      },
+      "diameter": 11.2,
+      "radius": 5.6,
+      "description": "Circular central light atrium on main spine axis."
+    },
+    "main_porch": {
+      "center": {
+        "x": 0.606,
+        "y": -14.848
+      },
+      "width": 5.9,
+      "depth": 4.0,
+      "description": "Main South entrance vehicle drop-off and portico."
+    },
+    "courtyards": [
+      {
+        "id": "COURTYARD_B2_NORTH",
+        "block": "BLOCK-2",
+        "center": {
+          "x": -44.818,
+          "y": 7.758
+        },
+        "width": 9.1,
+        "depth": 9.1
+      },
+      {
+        "id": "COURTYARD_B2_SOUTH",
+        "block": "BLOCK-2",
+        "center": {
+          "x": -44.818,
+          "y": -6.909
+        },
+        "width": 9.1,
+        "depth": 9.1
+      },
+      {
+        "id": "COURTYARD_B4",
+        "block": "BLOCK-4",
+        "center": {
+          "x": 50.333,
+          "y": -6.909
+        },
+        "width": 9.1,
+        "depth": 9.1
+      }
+    ],
+    "stairs": [
+      {
+        "id": "STAIR_B3_WEST",
+        "name": "Central West Staircase",
+        "center": {
+          "x": -13.939,
+          "y": 3.333
+        },
+        "width": 3.5,
+        "depth": 5.5
+      },
+      {
+        "id": "STAIR_B3_EAST",
+        "name": "Central East Staircase",
+        "center": {
+          "x": 18.485,
+          "y": 3.333
+        },
+        "width": 3.5,
+        "depth": 5.5
+      },
+      {
+        "id": "STAIR_NW",
+        "name": "NW Wing Staircase",
+        "center": {
+          "x": -91.515,
+          "y": 33.636
+        },
+        "width": 3.5,
+        "depth": 6.0
+      },
+      {
+        "id": "STAIR_B1",
+        "name": "Block 1 Staircase",
+        "center": {
+          "x": -85.152,
+          "y": -2.727
+        },
+        "width": 3.5,
+        "depth": 5.5
+      },
+      {
+        "id": "STAIR_B5",
+        "name": "Block 5 Staircase",
+        "center": {
+          "x": 85.455,
+          "y": -3.333
+        },
+        "width": 3.5,
+        "depth": 5.5
+      }
+    ]
+  },
+  "corridors": [
+    {
+      "id": "main-spine-west",
+      "width": 3.0,
+      "start": {
+        "x": -93.939,
+        "y": 0.606
+      },
+      "end": {
+        "x": -7.273,
+        "y": 0.606
+      }
+    },
+    {
+      "id": "main-spine-east",
+      "width": 3.0,
+      "start": {
+        "x": 7.273,
+        "y": 0.606
+      },
+      "end": {
+        "x": 100.0,
+        "y": 0.606
+      }
+    },
+    {
+      "id": "nw-corridor",
+      "width": 3.25,
+      "start": {
+        "x": -135.152,
+        "y": 45.455
+      },
+      "end": {
+        "x": -64.242,
+        "y": 45.455
+      }
+    },
+    {
+      "id": "west-vertical-corridor",
+      "width": 3.0,
+      "start": {
+        "x": -90.303,
+        "y": 45.455
+      },
+      "end": {
+        "x": -90.303,
+        "y": -29.394
+      }
+    },
+    {
+      "id": "east-vertical-corridor",
+      "width": 3.0,
+      "start": {
+        "x": 97.576,
+        "y": 30.606
+      },
+      "end": {
+        "x": 97.576,
+        "y": -30.0
+      }
+    }
+  ]
+}

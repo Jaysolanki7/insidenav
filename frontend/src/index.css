@@ -1,0 +1,1000 @@
+@import "tailwindcss";
+
+@theme {
+  /* ── Legacy emerald tokens (preserved) ── */
+  --color-emerald-primary: #147D55;
+  --color-forest-deep: #103B2E;
+  --color-text-dark: #17251F;
+  --color-text-secondary: #68766F;
+  --color-app-bg: #F5F7F5;
+  --color-surface: #FFFFFF;
+  --color-border-subtle: #E4EAE5;
+  --color-emerald-soft: #E8F3ED;
+  --color-info-blue: #2878D0;
+  --color-warning-amber: #D99A32;
+  --color-error-red: #C94B4B;
+
+  /* ── Phase 1 Premium Design System Tokens ── */
+  /* Dark cinematic palette */
+  --color-midnight: #07111F;
+  --color-dark-surface: #101F33;
+  --color-dark-surface-2: #0D1B2E;
+  --color-dark-border: #1E3454;
+  --color-dark-border-soft: #172B46;
+
+  /* Brand accents */
+  --color-electric-blue: #38BDF8;
+  --color-electric-blue-dim: #0EA5E9;
+  --color-teal-accent: #2DD4BF;
+  --color-teal-dim: #14B8A6;
+  --color-destination-amber: #F5B942;
+
+  /* Light section palette */
+  --color-light-bg: #F4F7FB;
+  --color-light-surface: #FFFFFF;
+  --color-light-surface-2: #F8FAFC;
+  --color-light-border: #E2E8F0;
+  --color-primary-dark-text: #101F33;
+  --color-light-text: #E8F0FA;
+  --color-muted-text: #64748B;
+
+  /* Typography */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-heading: 'Sora', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+  --radius-3xl: 24px;
+
+  --shadow-subtle: 0 1px 3px 0 rgba(16, 59, 46, 0.04), 0 1px 2px -1px rgba(16, 59, 46, 0.03);
+  --shadow-card: 0 4px 12px -2px rgba(16, 59, 46, 0.05), 0 2px 6px -2px rgba(16, 59, 46, 0.03);
+  --shadow-floating: 0 12px 28px -4px rgba(16, 59, 46, 0.08), 0 4px 12px -2px rgba(16, 59, 46, 0.04);
+}
+
+:root {
+  --emerald-primary: #147D55;
+  --forest-deep: #103B2E;
+  --text-dark: #17251F;
+  --text-secondary: #68766F;
+  --app-bg: #F5F7F5;
+  --surface: #FFFFFF;
+  --border-subtle: #E4EAE5;
+  --emerald-soft: #E8F3ED;
+  --info-blue: #2878D0;
+  --warning-amber: #D99A32;
+  --error-red: #C94B4B;
+
+  /* Premium Motion System Variables */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-smooth: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Duration scale (micro-interactions stay inside 200-450ms) */
+  --dur-press: 120ms;
+  --dur-micro: 200ms;
+  --dur-ui: 300ms;
+  --dur-reveal: 420ms;
+  --dur-text: 620ms;
+
+  /* Stagger rhythm (50-100ms) */
+  --stagger-step: 60ms;
+  --stagger-step-tight: 50ms;
+}
+
+@layer base {
+  *, *::before, *::after {
+    border-color: var(--border-subtle);
+  }
+
+  html {
+    color-scheme: light;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--app-bg);
+    color: var(--text-dark);
+    font-family: var(--font-sans);
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #CCFBF1;
+    color: #0F766E;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0D9488;
+    outline-offset: 2px;
+  }
+}
+
+/* Accessible and clean scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* ==========================================================================
+   MOTION DESIGN SYSTEM
+   Phase 1 foundations + Phase 2 advanced layer.
+   Every effect is transform/opacity based so paint cost stays low.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Text reveals
+   -------------------------------------------------------------------------- */
+
+@keyframes textFadeUp {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes textScaleReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.animate-text-reveal {
+  animation: textFadeUp var(--dur-text) var(--ease-out-expo) both;
+}
+
+.animate-scale-reveal {
+  animation: textScaleReveal 500ms var(--ease-out-expo) both;
+}
+
+/* Word-by-word mask reveal (used by AnimatedText).
+   Words stay separate inline-blocks, so normal line wrapping is preserved. */
+.text-mask {
+  display: inline-block;
+  overflow: hidden;
+  /* Keep descenders inside the clip without changing the line box height. */
+  padding-bottom: 0.18em;
+  margin-bottom: -0.18em;
+}
+
+.text-mask-word {
+  display: inline-block;
+  opacity: 0;
+  transform: translate3d(0, 110%, 0);
+  transition:
+    transform var(--dur-text) var(--ease-out-expo),
+    opacity var(--dur-text) var(--ease-out-expo);
+  transition-delay: var(--word-delay, 0ms);
+  will-change: transform, opacity;
+}
+
+.is-revealed .text-mask-word {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Softer paragraph lift: one composited move, no per-word splitting. */
+.text-reveal-soft {
+  opacity: 0;
+  transform: translate3d(0, 12px, 0);
+  transition:
+    opacity var(--dur-reveal) var(--ease-out-expo),
+    transform var(--dur-reveal) var(--ease-out-expo);
+  transition-delay: var(--soft-delay, 90ms);
+}
+
+.is-revealed .text-reveal-soft {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Hairline that draws itself open beneath a heading. */
+.rule-draw {
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 520ms var(--ease-out-expo);
+  transition-delay: var(--rule-delay, 140ms);
+}
+
+.is-revealed .rule-draw {
+  transform: scaleX(1);
+}
+
+/* --------------------------------------------------------------------------
+   2. Scroll-reveal groups (IntersectionObserver driven)
+   Uses the standalone `translate` property so it composes with the
+   `transform`-based hover lift instead of fighting it.
+   -------------------------------------------------------------------------- */
+
+/* Keyframes (not transitions) so the stagger never overrides a card's own
+   hover transition shorthand. The `translate` property also composes with the
+   `transform` based hover lift instead of replacing it. */
+.reveal-group > * {
+  opacity: 0;
+  translate: 0 16px;
+}
+
+@keyframes revealGroupIn {
+  0% {
+    opacity: 0;
+    translate: 0 16px;
+  }
+  100% {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+.reveal-group.is-revealed > * {
+  animation: revealGroupIn var(--dur-reveal) var(--ease-out-expo) both;
+}
+
+.reveal-group.is-revealed > *:nth-child(1) { animation-delay: 0ms; }
+.reveal-group.is-revealed > *:nth-child(2) { animation-delay: 60ms; }
+.reveal-group.is-revealed > *:nth-child(3) { animation-delay: 120ms; }
+.reveal-group.is-revealed > *:nth-child(4) { animation-delay: 180ms; }
+.reveal-group.is-revealed > *:nth-child(5) { animation-delay: 240ms; }
+.reveal-group.is-revealed > *:nth-child(6) { animation-delay: 300ms; }
+.reveal-group.is-revealed > *:nth-child(7) { animation-delay: 360ms; }
+.reveal-group.is-revealed > *:nth-child(8) { animation-delay: 420ms; }
+.reveal-group.is-revealed > *:nth-child(n + 9) { animation-delay: 420ms; }
+
+/* --------------------------------------------------------------------------
+   3. Hover lift (transform + shadow only, desktop pointers only)
+   -------------------------------------------------------------------------- */
+
+.hover-lift-3d {
+  transition:
+    transform var(--dur-ui) var(--ease-out-expo),
+    box-shadow var(--dur-ui) var(--ease-out-expo),
+    border-color var(--dur-ui) var(--ease-out-expo);
+  transform: perspective(1000px) translate3d(0, 0, 0);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift-3d:hover {
+    transform: perspective(1000px) translate3d(0, -5px, 12px) scale(1.012);
+    box-shadow: 0 16px 32px -4px rgba(15, 23, 42, 0.08), 0 4px 12px -2px rgba(13, 148, 136, 0.05);
+  }
+
+  .card-hover:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: 0 10px 24px -6px rgba(16, 59, 46, 0.10);
+    border-color: #CBD5CD;
+  }
+}
+
+.card-hover {
+  transition:
+    transform var(--dur-micro) var(--ease-out-expo),
+    box-shadow var(--dur-micro) var(--ease-out-expo),
+    border-color var(--dur-micro) var(--ease-out-expo);
+}
+
+/* Focus treatment for card-like interactive surfaces. */
+.card-focus:focus-visible {
+  outline: 2px solid #0D9488;
+  outline-offset: 2px;
+  border-color: #99F6E4;
+}
+
+/* --------------------------------------------------------------------------
+   4. Animated gradient borders for primary actions
+   The gradient ring only animates while hovered/focused, never at rest.
+   -------------------------------------------------------------------------- */
+
+@keyframes gradientBorderDrift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+.action-gradient {
+  position: relative;
+  isolation: isolate;
+}
+
+.action-gradient::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(115deg, #2DD4BF, #0EA5E9, #22D3EE, #2DD4BF);
+  background-size: 200% 200%;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity var(--dur-micro) ease;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.action-gradient:hover::before,
+.action-gradient:focus-visible::before {
+  opacity: 1;
+  animation: gradientBorderDrift 2.6s linear infinite;
+}
+
+/* Slow decorative shimmer bar (map preview chrome only). */
+@keyframes borderShimmerFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.border-shimmer {
+  background: linear-gradient(90deg, #0D9488, #0284C7, #0D9488);
+  background-size: 200% 200%;
+  animation: borderShimmerFlow 6s ease infinite;
+}
+
+/* --------------------------------------------------------------------------
+   5. Search field focus and expansion
+   -------------------------------------------------------------------------- */
+
+.input-focus-expand {
+  transition:
+    transform var(--dur-micro) var(--ease-out-expo),
+    box-shadow var(--dur-ui) var(--ease-out-expo),
+    border-color var(--dur-micro) ease;
+}
+
+.input-focus-expand:focus-within {
+  transform: translate3d(0, -1px, 0);
+  box-shadow: 0 8px 24px -2px rgba(13, 148, 136, 0.12), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+/* Expanding hairline that grows from the centre of the field. */
+.search-shell::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #14B8A6, #0284C7);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--dur-ui) var(--ease-out-expo);
+  pointer-events: none;
+}
+
+.search-shell:focus-within::after {
+  transform: scaleX(1);
+}
+
+.input-soft-focus {
+  transition:
+    box-shadow var(--dur-micro) var(--ease-out-expo),
+    border-color var(--dur-micro) ease,
+    background-color var(--dur-micro) ease;
+}
+
+.input-soft-focus:focus {
+  box-shadow: 0 6px 18px -4px rgba(20, 125, 85, 0.16);
+}
+
+/* --------------------------------------------------------------------------
+   6. Dropdown / suggestion panels
+   -------------------------------------------------------------------------- */
+
+@keyframes dropdownItemIn {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dropdown-panel {
+  animation: panelZoom 240ms var(--ease-out-expo) both;
+  transform-origin: top center;
+}
+
+.dropdown-item {
+  animation: dropdownItemIn 260ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--item-index, 0) * var(--stagger-step-tight));
+}
+
+/* --------------------------------------------------------------------------
+   7. SVG line drawing (decorative architecture / map preview)
+   Elements use pathLength="1" so one dash covers the whole path.
+   -------------------------------------------------------------------------- */
+
+@keyframes svgLineDraw {
+  0% { stroke-dashoffset: 1; }
+  100% { stroke-dashoffset: 0; }
+}
+
+.svg-line {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: svgLineDraw 900ms var(--ease-out-expo) both;
+  animation-delay: var(--draw-delay, 0ms);
+}
+
+/* --------------------------------------------------------------------------
+   8. Continuous map indicators (route flow, beacons, floating pins)
+   -------------------------------------------------------------------------- */
+
+@keyframes routeDashFlow {
+  0% { stroke-dashoffset: 0; }
+  100% { stroke-dashoffset: -32; }
+}
+
+.animate-route-flow {
+  stroke-dasharray: 8 6;
+  animation: routeDashFlow 1.6s linear infinite;
+}
+
+@keyframes beaconPulseRing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.35;
+  }
+  100% {
+    transform: scale(0.9);
+    opacity: 0.85;
+  }
+}
+
+@keyframes scanLaser {
+  0%, 100% {
+    top: 6%;
+    opacity: 0.3;
+  }
+  50% {
+    top: 92%;
+    opacity: 1;
+  }
+}
+
+@keyframes radarSweep {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-radar-sweep {
+  transform-origin: center;
+  animation: radarSweep 3.2s linear infinite;
+}
+
+.map-beacon-pulse {
+  transform-origin: center;
+  animation: beaconPulseRing 2.2s var(--ease-in-out-smooth) infinite;
+}
+
+@keyframes gentleFloatingMotion {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+.animate-gentle-float {
+  animation: gentleFloatingMotion 3.8s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   9. Page, panel and overlay transitions
+   -------------------------------------------------------------------------- */
+
+@keyframes pageFadeSlide {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-transition-enter {
+  animation: pageFadeSlide 380ms var(--ease-out-expo) both;
+}
+
+@keyframes pageShellEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.page-shell {
+  animation: pageShellEnter 320ms var(--ease-out-expo) both;
+}
+
+@keyframes backdropFade {
+  0% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.modal-backdrop {
+  animation: backdropFade 220ms var(--ease-in-out-smooth) both;
+}
+
+@keyframes panelRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 16px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel-enter-up {
+  animation: panelRise var(--dur-ui) var(--ease-out-expo) both;
+}
+
+@keyframes panelZoom {
+  0% {
+    opacity: 0;
+    transform: scale(0.975) translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel-enter-scale {
+  animation: panelZoom 280ms var(--ease-out-expo) both;
+}
+
+@keyframes drawerRise {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.drawer-enter {
+  animation: drawerRise var(--dur-ui) var(--ease-out-expo) both;
+}
+
+@keyframes rowEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.result-row {
+  animation: rowEnter 280ms var(--ease-out-expo) both;
+  animation-delay: calc(var(--row-index, 0) * var(--stagger-step-tight));
+}
+
+/* --------------------------------------------------------------------------
+   10. Chips, buttons and press states
+   -------------------------------------------------------------------------- */
+
+.btn-interactive {
+  transition:
+    transform var(--dur-micro) var(--ease-out-expo),
+    background-color var(--dur-micro) ease,
+    border-color var(--dur-micro) ease,
+    color var(--dur-micro) ease,
+    box-shadow var(--dur-micro) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-interactive:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+.btn-interactive:active {
+  transform: scale(0.97);
+  transition-duration: var(--dur-press);
+}
+
+.chip {
+  transition:
+    transform var(--dur-micro) var(--ease-out-expo),
+    background-color var(--dur-micro) ease,
+    border-color var(--dur-micro) ease,
+    color var(--dur-micro) ease,
+    box-shadow var(--dur-micro) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chip:hover {
+    transform: translate3d(0, -1px, 0);
+  }
+}
+
+.chip:active {
+  transform: scale(0.95);
+  transition-duration: var(--dur-press);
+}
+
+@keyframes chipSelect {
+  0% { transform: scale(0.94); }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); }
+}
+
+.chip-selected {
+  animation: chipSelect 260ms var(--ease-spring);
+}
+
+/* Honours the reduced-motion preference while keeping layout transforms intact. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  /* Neutralise motion-based affordances only, never layout transforms. */
+  .hover-lift-3d:hover,
+  .card-hover:hover,
+  .btn-interactive:hover,
+  .btn-interactive:active,
+  .chip:hover,
+  .chip:active,
+  .input-focus-expand:focus-within {
+    transform: none !important;
+  }
+
+  .text-mask-word {
+    transform: none !important;
+  }
+
+  .reveal-group > *,
+  .text-reveal-soft {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  /* Stop SMIL travel indicators in the decorative hero preview. */
+  .hero-smil {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   PHASE 1 — PREMIUM DESIGN SYSTEM ADDITIONS
+   New tokens, utilities, and animations for the redesigned homepage.
+   All existing classes above are preserved and unchanged.
+   ========================================================================== */
+
+/* ── Typography ── */
+.font-heading {
+  font-family: 'Sora', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* ── Dark Section Backgrounds ── */
+.bg-midnight { background-color: #07111F; }
+.bg-dark-surface { background-color: #101F33; }
+.bg-dark-surface-2 { background-color: #0D1B2E; }
+
+/* ── Gradient Backgrounds ── */
+.hero-gradient-dark {
+  background: linear-gradient(135deg, #07111F 0%, #0D1B2E 50%, #071B30 100%);
+}
+
+.section-gradient-light {
+  background: linear-gradient(180deg, #F4F7FB 0%, #FFFFFF 100%);
+}
+
+/* ── Glow Effects ── */
+.glow-blue {
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.15), 0 0 48px rgba(56, 189, 248, 0.08);
+}
+
+.glow-teal {
+  box-shadow: 0 0 24px rgba(45, 212, 191, 0.15), 0 0 48px rgba(45, 212, 191, 0.08);
+}
+
+.text-glow-blue {
+  text-shadow: 0 0 32px rgba(56, 189, 248, 0.5);
+}
+
+/* ── Premium Card Dark ── */
+.card-dark {
+  background: rgba(16, 31, 51, 0.6);
+  border: 1px solid rgba(30, 52, 84, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.card-dark:hover {
+  border-color: rgba(56, 189, 248, 0.25);
+  background: rgba(16, 31, 51, 0.75);
+}
+
+/* ── Premium Card Light ── */
+.card-light-premium {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  box-shadow: 0 1px 3px rgba(16, 31, 51, 0.04), 0 4px 16px rgba(16, 31, 51, 0.04);
+  transition: box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card-light-premium:hover {
+    box-shadow: 0 4px 24px rgba(16, 31, 51, 0.09), 0 1px 4px rgba(16, 31, 51, 0.04);
+    border-color: #CBD5E1;
+    transform: translateY(-2px);
+  }
+}
+
+/* ── Gradient Text ── */
+.text-gradient-blue-teal {
+  background: linear-gradient(135deg, #38BDF8, #2DD4BF);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.text-gradient-hero {
+  background: linear-gradient(135deg, #FFFFFF 0%, #E8F0FA 60%, #38BDF8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Section Dividers ── */
+.section-divider-gradient {
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.3), transparent);
+}
+
+/* ── Badge Styles ── */
+.badge-dark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  background: rgba(56, 189, 248, 0.1);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  color: #7DD3FC;
+}
+
+.badge-teal-light {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: #F0FDFA;
+  border: 1px solid #CCFBF1;
+  color: #0F766E;
+}
+
+/* ── Button Styles ── */
+.btn-primary-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  color: #07111F;
+  background: linear-gradient(135deg, #38BDF8, #2DD4BF);
+  box-shadow: 0 4px 16px rgba(56, 189, 248, 0.3);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary-dark:hover {
+    background: linear-gradient(135deg, #7DD3FC, #5EEAD4);
+    box-shadow: 0 6px 24px rgba(56, 189, 248, 0.45);
+    transform: translateY(-1px);
+  }
+}
+
+.btn-primary-dark:active {
+  transform: scale(0.97);
+  transition-duration: 0.1s;
+}
+
+.btn-secondary-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: #E8F0FA;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.14);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary-dark:hover {
+    background: rgba(255,255,255,0.12);
+    border-color: rgba(255,255,255,0.22);
+    transform: translateY(-1px);
+  }
+}
+
+/* ── Dot Grid Background ── */
+.dot-grid-bg {
+  background-image: radial-gradient(circle, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* ── Step Number ── */
+.step-number {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 1rem;
+  font-family: 'Sora', 'Inter', sans-serif;
+  background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(45, 212, 191, 0.15));
+  border: 1px solid rgba(56, 189, 248, 0.3);
+  color: #38BDF8;
+  flex-shrink: 0;
+}
+
+/* ── Animated Gradient Line (decorative) ── */
+@keyframes shimmerLine {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+.shimmer-line {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #38BDF8 50%, transparent 100%);
+  background-size: 200% 100%;
+  animation: shimmerLine 3s linear infinite;
+}
+
+/* ── Building status badge ── */
+.status-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #34D399;
+}
+
+.status-live::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #34D399;
+  box-shadow: 0 0 6px rgba(52, 211, 153, 0.7);
+  flex-shrink: 0;
+}
+
+.status-soon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: #94A3B8;
+}
+
+.status-soon::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #475569;
+  flex-shrink: 0;
+}
+
+/* ── Fade-in up for hero ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up {
+  opacity: 1;
+  animation: fadeInUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+/* ── Stagger delays for hero children (fast energetic cadence) ── */
+.delay-100 { animation-delay: 40ms; }
+.delay-200 { animation-delay: 80ms; }
+.delay-300 { animation-delay: 120ms; }
+.delay-400 { animation-delay: 160ms; }
+.delay-500 { animation-delay: 200ms; }
+.delay-600 { animation-delay: 240ms; }
+
+/* ── Noise texture overlay (subtle cinematic grain) ── */
+.noise-overlay::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  background-size: 128px 128px;
+  pointer-events: none;
+  z-index: 0;
+}
