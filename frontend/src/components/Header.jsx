@@ -80,15 +80,16 @@ export default function Header() {
 
         {/* Right: Actions - Ask AI, Explore Map, Staff Login, Help */}
         <div className="flex items-center gap-2 sm:gap-3">
-          {/* Ask AI Assistant */}
+          {/* Ask Nav AI Assistant */}
           <button
             type="button"
             onClick={() => setIsAiOpen(true)}
-            className="flex items-center gap-1.5 bg-teal-50 hover:bg-teal-100/80 active:bg-teal-100 text-teal-700 border border-teal-200/80 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 btn-interactive"
-            title="Open InsideNav AI Building Guide"
+            className="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100/80 active:bg-emerald-100 text-emerald-800 border border-emerald-200/80 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 btn-interactive"
+            title="Open Nav AI Assistant"
+            aria-label="Open Nav AI Assistant"
           >
-            <Bot className="w-3.5 h-3.5 text-teal-600 transition-transform duration-200 hover:rotate-12" />
-            <span>Ask AI</span>
+            <Bot className="w-3.5 h-3.5 text-emerald-600 transition-transform duration-200 hover:rotate-12" />
+            <span>Nav AI</span>
           </button>
 
           {/* Explore Map Link */}

@@ -1,143 +1,285 @@
-import os
-import json
 import logging
-from typing import Dict, Any, Optional
+from typing import Dict, Any, Optional, List
 from app.config import settings
-from app.db.supabase_client import db_client
+from app.schemas.ai import (
+    AIChatRequest,
+    AIChatResponse,
+    AIStatusResponse,
+    AIIntentResult,
+    IntentType,
+    TargetRoomInfo
+)
+from app.services.ai.ollama_adapter import OllamaAdapter
+from app.services.ai.rule_intent_parser import RuleIntentParser
+from app.services.ai.destination_resolver import DestinationResolver
 
-logger = logging.getLogger("InsideNavAI")
+logger = logging.getLogger("NavAI.Service")
 
-class GeminiAIService:
+class NavAIService:
+    """
+    Central Nav AI Service Orchestrator (Phase 6.1: Nav AI Foundation).
+    Combines local runtime adapter (Ollama), linguistic rule parser, and authoritative destination resolution.
+    Strictly ensures zero hallucinations and zero SQL execution by LLMs.
+    """
+
     def __init__(self):
-        self.api_key = settings.GEMINI_API_KEY
-        self.has_key = bool(self.api_key and "your-gemini" not in self.api_key)
-        self.client = None
+        self.ollama = OllamaAdapter(
+            base_url=settings.OLLAMA_BASE_URL,
+            model=settings.OLLAMA_MODEL,
+            timeout=settings.AI_TIMEOUT_SECONDS
+        )
+        self.rule_parser = RuleIntentParser()
+        self.resolver = DestinationResolver()
 
-        if self.has_key:
+    def get_system_status(self) -> AIStatusResponse:
+        """Inspect health of AI subsystem and local model availability"""
+        ollama_health = self.ollama.check_health()
+        provider_name = "ollama" if (ollama_health["available"] and ollama_health["model_available"]) else "local_engine"
+
+        return AIStatusResponse(
+            ollama_available=ollama_health["available"],
+            ollama_url=self.ollama.base_url,
+            configured_model=self.ollama.model,
+            model_available=ollama_health["model_available"],
+            provider_in_use=provider_name,
+            supported_intents=[it.value for it in IntentType],
+            supported_languages=["en", "hi", "hinglish"]
+        )
+
+    def process_chat_request(self, req: AIChatRequest) -> AIChatResponse:
+        """
+        Process chat query through intent extraction and authoritative destination verification.
+        """
+        user_msg = req.message.strip()
+        floor = req.current_floor if req.current_floor is not None else 0
+        pref_lang = req.preferred_language or "auto"
+        building = req.building_id or "jit-college-main"
+
+        # 1. Intent Recognition via Ollama or Local Linguistic Engine
+        intent_result: Optional[AIIntentResult] = None
+        provider_used = "local_engine"
+        model_used = None
+
+        if settings.AI_PROVIDER in ["auto", "ollama"]:
             try:
-                from google import genai
-                self.client = genai.Client(api_key=self.api_key)
+                health = self.ollama.check_health()
+                if health["available"] and health["model_available"]:
+                    intent_result = self.ollama.extract_intent(
+                        message=user_msg,
+                        current_floor=floor,
+                        preferred_language=pref_lang
+                    )
+                    provider_used = "ollama"
+                    model_used = self.ollama.model
             except Exception as e:
-                logger.warning(f"Google GenAI SDK init notice: {e}")
+                logger.info(f"Ollama extraction fallback: {e}")
 
-    def process_chat_query(self, user_message: str, current_floor: int = 0) -> Dict[str, Any]:
-        """Ground user query against building database and call Gemini API"""
-        
-        # 1. Fetch authoritative building rooms data from DB
-        building_rooms = db_client.get_rooms()
-        building_info = db_client.get_building_by_id("main-campus")
-
-        # 2. Match target room for quick spatial RAG retrieval
-        target_room = None
-        q_lower = user_message.lower().strip()
-
-        # Phase 1: Exact room name or room code match
-        for room in building_rooms:
-            r_name = room["name"].lower()
-            r_code = room["room_number"].lower()
-            if (r_name and r_name in q_lower) or (r_code and r_code in q_lower):
-                target_room = room
-                break
-
-        # Phase 2: Category or Keyword heuristic matching if no exact name match
-        if not target_room:
-            for room in building_rooms:
-                r_name = room["name"].lower()
-                r_code = room["room_number"].lower()
-                r_dept = (room.get("department") or "").lower()
-                r_cat = room["category"].lower()
-
-                words = q_lower.split()
-                if (
-                    ("hod" in words and "office" in r_cat and r_dept in q_lower) or
-                    ("ai" in words and "lab" in r_name) or
-                    ("computer" in words and "lab" in r_name) or
-                    ("robotics" in words and "lab" in r_name) or
-                    ("library" in words and "library" in r_name) or
-                    ("seminar" in words and "seminar" in r_name) or
-                    ("first" in words and "aid" in words and "first_aid" in r_cat) or
-                    ("emergency" in words and "emergency" in r_cat) or
-                    ("reception" in words and "facility" in r_cat) or
-                    ("dean" in words and "dean" in r_name) or
-                    ("security" in words and "security" in r_cat)
-                ):
-                    target_room = room
-                    break
-
-        # If Gemini API key is available, call Google Gemini API with RAG grounding
-        if self.client and self.has_key:
-            try:
-                system_prompt = f"""
-You are InsideNav, the official AI Building Navigation Guide for {building_info['name']}.
-Your duty is to answer visitor questions in English, Hindi, or Hinglish.
-
-STRICT GROUNDING RULES:
-1. Answer ONLY using the Building Directory JSON provided below.
-2. DO NOT invent, hallucinate, or assume any rooms, floors, offices, or facilities not present in the data.
-3. If the user asks for a location not present in the JSON, state clearly in the user's language that the location is not listed in this building directory.
-4. DO NOT invent walking paths or route steps. Route calculation is handled by our navigation engine.
-
-BUILDING DIRECTORY DATA (JSON):
-{json.dumps(building_rooms, indent=2)}
-
-USER QUESTION: "{user_message}"
-CURRENT VISITOR FLOOR: Floor {current_floor}
-"""
-                response = self.client.models.generate_content(
-                    model='gemini-2.5-flash',
-                    contents=system_prompt,
-                )
-                
-                reply_text = response.text.strip()
-                
-                navigation_target = None
-                if target_room:
-                    navigation_target = {
-                        "id": target_room["id"],
-                        "name": target_room["name"],
-                        "code": target_room["room_number"],
-                        "floor": target_room["floor"],
-                        "x": target_room["x"],
-                        "y": target_room["y"],
-                        "category": target_room["category"],
-                        "department": target_room.get("department") or "General"
-                    }
-
-                return {
-                    "reply": reply_text,
-                    "found": bool(target_room),
-                    "navigation_target": navigation_target
-                }
-            except Exception as err:
-                logger.warning(f"Gemini API execution error: {err}")
-
-        # Fallback Grounded AI Engine (Ensures 100% reliable responses in English/Hindi/Hinglish without API Key)
-        if target_room:
-            floor_text = "Ground Floor" if target_room['floor'] == 0 else f"Floor {target_room['floor']}"
-            reply_msg = (
-                f"{target_room['name']} ({target_room['room_number']}) {floor_text} par (Room {target_room['room_number']}) available hai. "
-                f"Category: {target_room['category'].capitalize()}. Entrance se wahan tak shortest route view karne ke liye 'Show on map' par click karein."
+        # Fallback to local high-precision rule parser
+        if not intent_result:
+            intent_result = self.rule_parser.parse(
+                text=user_msg,
+                current_floor=floor,
+                preferred_language=pref_lang
             )
-            navigation_target = {
-                "id": target_room["id"],
-                "name": target_room["name"],
-                "code": target_room["room_number"],
-                "floor": target_room["floor"],
-                "x": target_room["x"],
-                "y": target_room["y"],
-                "category": target_room["category"],
-                "department": target_room.get("department") or "General"
-            }
-            return {
-                "reply": reply_msg,
-                "found": True,
-                "navigation_target": navigation_target
-            }
+            provider_used = "local_engine"
 
+        lang = intent_result.response_language
+        intent = intent_result.intent
+
+        # 2. Handle Non-Navigation Conversational Intents Directly
+        if intent == IntentType.STOP_NAVIGATION:
+            reply = (
+                "Rasta cancel kar diya gaya hai. Aap naya destination kabhi bhi search kar sakte hain."
+                if lang in ["hi", "hinglish"] else
+                "Navigation route has been cleared. You can search or select a new destination anytime."
+            )
+            return AIChatResponse(
+                reply=reply,
+                intent=intent.value,
+                found=False,
+                navigation_target=None,
+                response_language=lang,
+                provider=provider_used,
+                model=model_used,
+                status="success"
+            )
+
+        if intent == IntentType.REPEAT_INSTRUCTION:
+            reply = (
+                "Pichhla rasta aur instructions map par active hain. Agle corridor modh ki taraf badhein."
+                if lang in ["hi", "hinglish"] else
+                "Previous navigation instruction is highlighted on your active map view."
+            )
+            return AIChatResponse(
+                reply=reply,
+                intent=intent.value,
+                found=False,
+                navigation_target=None,
+                response_language=lang,
+                provider=provider_used,
+                model=model_used,
+                status="success"
+            )
+
+        if intent == IntentType.ROUTE_PREFERENCE:
+            pref = intent_result.route_preference
+            if pref == "accessible":
+                reply = (
+                    "Wheelchair-accessible route preference set kar diya gaya hai (seedhiyan avoid ki jayengi)."
+                    if lang in ["hi", "hinglish"] else
+                    "Wheelchair-accessible preference enabled. Routes will prioritize flat corridors and ramps."
+                )
+            else:
+                reply = (
+                    f"Route preference '{pref}' enable kar di gayi hai."
+                    if lang in ["hi", "hinglish"] else
+                    f"Route preference updated to '{pref}'."
+                )
+            return AIChatResponse(
+                reply=reply,
+                intent=intent.value,
+                found=False,
+                navigation_target=None,
+                response_language=lang,
+                provider=provider_used,
+                model=model_used,
+                status="success"
+            )
+
+        if intent == IntentType.GENERAL_QUESTION:
+            reply = (
+                "Namaste! Main InsideNav ka AI assistant hoon. Main aapko college ke kisi bhi room, lab, office, bank ya facility tak shortest rasta dikha sakta hoon. Kis jagah jaana chahte hain?"
+                if lang in ["hi", "hinglish"] else
+                "Hello! I am Nav AI, your indoor navigation assistant for J.I.T. College. Ask me for directions to any room, lab, office, or facility."
+            )
+            return AIChatResponse(
+                reply=reply,
+                intent=intent.value,
+                found=False,
+                navigation_target=None,
+                response_language=lang,
+                provider=provider_used,
+                model=model_used,
+                status="success"
+            )
+
+        if intent == IntentType.CLARIFY or not intent_result.destination_query:
+            reply = (
+                intent_result.clarification_question or
+                "Kripya batayein aap college ke kis room, lab ya department jaana chahte hain?"
+                if lang in ["hi", "hinglish"] else
+                "Please specify which room, lab, or office you would like to reach."
+            )
+            return AIChatResponse(
+                reply=reply,
+                intent=intent.value,
+                found=False,
+                navigation_target=None,
+                requires_clarification=True,
+                response_language=lang,
+                provider=provider_used,
+                model=model_used,
+                status="clarification_needed"
+            )
+
+        # 3. Authoritative Destination Verification against DB Records
+        dest_q = intent_result.destination_query
+        found, target, multi_matches, req_clarify, clarify_q, clarify_opts = self.resolver.resolve(
+            query=dest_q,
+            current_floor=floor,
+            building_id=building,
+            language=lang
+        )
+
+        # Scenario A: Target Resolved Accurately
+        if found and target:
+            floor_text = "Ground Floor" if target.floor == 0 else f"{target.floor}st Floor" if target.floor == 1 else f"{target.floor}nd Floor"
+            if lang in ["hi", "hinglish"]:
+                reply = (
+                    f"**{target.name} (Room {target.code})** {floor_text} par sthit hai. "
+                    f"Shortest indoor rasta dekhne ke liye 'Start Navigation' button par click karein."
+                )
+            else:
+                reply = (
+                    f"**{target.name} (Room {target.code})** is located on the {floor_text}. "
+                    f"Click 'Start Navigation' to trace the shortest corridor route from your entrance."
+                )
+
+            return AIChatResponse(
+                reply=reply,
+                intent=intent.value,
+                destination_query=dest_q,
+                found=True,
+                navigation_target=target,
+                multiple_matches=None,
+                requires_clarification=False,
+                response_language=lang,
+                provider=provider_used,
+                model=model_used,
+                status="success"
+            )
+
+        # Scenario B: Multiple Matches Require User Clarification
+        if req_clarify and multi_matches:
+            reply = clarify_q or (
+                "Aapke query ke liye multiple sthan mile hain. Kripya niche se chunein:"
+                if lang in ["hi", "hinglish"] else
+                "Multiple matching locations found. Please select your intended destination:"
+            )
+            return AIChatResponse(
+                reply=reply,
+                intent=intent.value,
+                destination_query=dest_q,
+                found=False,
+                navigation_target=None,
+                multiple_matches=multi_matches,
+                requires_clarification=True,
+                clarification_options=clarify_opts,
+                response_language=lang,
+                provider=provider_used,
+                model=model_used,
+                status="clarification_needed"
+            )
+
+        # Scenario C: Destination NOT Found (Strict Verification - Never Fabricate!)
+        if lang in ["hi", "hinglish"]:
+            reply = (
+                f"Kshama karein, '{dest_q}' is building directory mein list nahi hai. "
+                f"Aap UG LAB-1 se 9, Physics Lab, Chemistry Lab, Principal Cabin, ya Library search kar sakte hain."
+            )
+        else:
+            reply = (
+                f"Location '{dest_q}' was not found in the verified building records. "
+                f"Try searching for UG LAB-1 to 9, Physics Lab, Chemistry Lab, Principal Cabin, or Library."
+            )
+
+        return AIChatResponse(
+            reply=reply,
+            intent=intent.value,
+            destination_query=dest_q,
+            found=False,
+            navigation_target=None,
+            multiple_matches=None,
+            requires_clarification=False,
+            response_language=lang,
+            provider=provider_used,
+            model=model_used,
+            status="not_found"
+        )
+
+    # Backward compatibility method
+    def process_chat_query(self, user_message: str, current_floor: int = 0) -> Dict[str, Any]:
+        req = AIChatRequest(message=user_message, current_floor=current_floor)
+        res = self.process_chat_request(req)
+        target_dict = None
+        if res.navigation_target:
+            target_dict = res.navigation_target.model_dump()
         return {
-            "reply": f"Sorry, '{user_message}' is building directory mein list nahi hai. Aap CSE HOD Office, AI Lab, Library, Seminar Hall, First Aid, ya Reception search kar sakte hain.",
-            "found": False,
-            "navigation_target": None
+            "reply": res.reply,
+            "found": res.found,
+            "navigation_target": target_dict
         }
 
-gemini_service = GeminiAIService()
+nav_ai_service = NavAIService()
+# Keep legacy reference for any existing imports
+gemini_service = nav_ai_service

@@ -36,6 +36,7 @@ import HeroFloorPlanPreview from '../components/common/HeroFloorPlanPreview';
 import RevealOnScroll, { RevealGroup } from '../components/common/RevealOnScroll';
 import AnimatedText from '../components/common/AnimatedText';
 import StickyHowItWorks from '../components/common/StickyHowItWorks';
+import AIAssistantDrawer from '../components/AI/AIAssistantDrawer';
 import Header from '../components/Header';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -890,6 +891,9 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+
+      {/* Nav AI Floating Assistant & Panel */}
+      <AIAssistantDrawer />
     </div>
   );
 }

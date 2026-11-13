@@ -67,17 +67,31 @@ export async function getRoute(fromNodeId, toNodeId, accessibleOnly = false) {
   return res.json();
 }
 
-export async function sendAIChat(message, currentFloor = 0, originEntrance = 'GATE_1') {
+export async function sendAIChat(
+  message,
+  currentFloor = 0,
+  preferredLanguage = 'auto',
+  originEntrance = 'GATE_1',
+  buildingId = 'jit-college-main'
+) {
   const res = await fetch(`${API_BASE_URL}/ai/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       message,
       current_floor: currentFloor,
+      preferred_language: preferredLanguage,
       origin_entrance: originEntrance,
+      building_id: buildingId,
     }),
   });
   if (!res.ok) throw new Error('AI Chat service failed');
+  return res.json();
+}
+
+export async function fetchAIStatus() {
+  const res = await fetch(`${API_BASE_URL}/ai/status`);
+  if (!res.ok) throw new Error('Failed to fetch AI status');
   return res.json();
 }
 
