@@ -17,7 +17,7 @@ import {
   LANDMARKS,
   ENTRANCES,
   roomByIdOrNumber,
-} from './jitGroundFloorPlan';
+} from './jitGroundFloorPlan.js';
 
 export const JIT_GROUND_FLOOR_META = {
   ...PLAN,
@@ -60,6 +60,7 @@ export class GraphRouter {
         this.adjacency[to].push({ node: from, weight: dist });
       }
     }
+    this.graph = this.adjacency;
   }
 
   findShortestPath(startId, targetId) {

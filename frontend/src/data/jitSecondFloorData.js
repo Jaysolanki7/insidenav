@@ -4,7 +4,7 @@ import {
   JIT_SECOND_FLOOR_ROOMS,
   JIT_2F_NAVIGATION_NODES,
   JIT_2F_CORRIDORS,
-} from './jitSecondFloorPlan';
+} from './jitSecondFloorPlan.js';
 
 export { PLAN, PLAN_BOUNDS, JIT_SECOND_FLOOR_ROOMS, JIT_2F_NAVIGATION_NODES, JIT_2F_CORRIDORS };
 
@@ -19,6 +19,7 @@ export class GraphRouter2F {
     this.nodes = nodes;
     this.graph = {};
     this.buildGraph();
+    this.adjacency = this.graph;
   }
 
   buildGraph() {
@@ -170,14 +171,38 @@ export class GraphRouter2F {
       curr = previous[curr];
     }
 
+    const pathNodes = path.map((id) => this.nodes[id]);
+    const distanceMeters = Math.round(distances[endId] * 10) / 10;
+    const estimatedSeconds = Math.max(Math.round(distanceMeters / 1.2), 10);
+    const startNode = this.nodes[startId];
+    const targetNode = this.nodes[endId];
+
+    const instructions = [`Start from ${startNode?.name || startNode?.label || 'West Staircase'}`];
+    for (let i = 1; i < pathNodes.length - 1; i += 1) {
+      const node = pathNodes[i];
+      if (node && (node.type === 'junction' || node.type === 'stairs' || node.type === 'entrance' || (node.label && node.label.includes('Junction')))) {
+        instructions.push(`Follow corridor via ${node.label || node.name || 'corridor'}`);
+      }
+    }
+    instructions.push(`Arrive at ${targetNode?.name || targetNode?.label || endId}`);
+
     return {
+      from_node: startId,
+      to_node: endId,
+      start_name: startNode?.name || startNode?.label || startId,
+      destination_name: targetNode?.name || targetNode?.label || endId,
+      destination_floor: 2,
+      distance_meters: distanceMeters,
+      estimated_seconds: estimatedSeconds,
+      floor_changes: 0,
+      instructions,
       path,
-      distance: Math.round(distances[endId]),
+      path_nodes: pathNodes,
       points: path.map((id) => ({
         id,
         x: this.nodes[id].x,
         y: this.nodes[id].y,
-        name: this.nodes[id].label,
+        name: this.nodes[id].label || this.nodes[id].name,
       })),
     };
   }

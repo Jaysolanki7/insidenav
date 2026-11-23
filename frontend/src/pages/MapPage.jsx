@@ -21,7 +21,7 @@ export default function MapPage() {
     clearRoute,
     startNode,
     setStartFromQR,
-    buildingMeta,
+    navigateTo,
     activeBuilding,
     setActiveBuilding,
   } = useNavigation();
@@ -37,11 +37,12 @@ export default function MapPage() {
 
   const activeBuildingCode = buildingCode || activeBuilding || 'jit-college-main';
 
-  // Read QR starting position and floor query parameters from URL
-  // Example: /map?qr=NODE_MAIN_ENTRANCE or /building/jit-college-main?entrance=porch
+  // Read QR starting position, destination and floor query parameters from URL
+  // Example: /map?qr=NODE_MAIN_ENTRANCE or /map?floor=0&dest=r-102
   useEffect(() => {
     const qrParam = searchParams.get('qr') || searchParams.get('entrance') || searchParams.get('start');
     const floorParam = searchParams.get('floor');
+    const destParam = searchParams.get('dest') || searchParams.get('room') || searchParams.get('to');
 
     if (floorParam !== null && floorParam !== undefined) {
       setCurrentFloor(parseInt(floorParam, 10));
@@ -49,6 +50,10 @@ export default function MapPage() {
 
     if (qrParam) {
       setStartFromQR(qrParam);
+    }
+
+    if (destParam) {
+      navigateTo(destParam);
     }
   }, [searchParams]);
 

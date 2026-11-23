@@ -136,13 +136,18 @@ export function NavigationProvider({ children }) {
   };
 
   // Compute route using deterministic corridor Dijkstra graph
-  const computeRoute = (fromId, toId) => {
-    const activeRouter = currentFloor === 2 ? router2F : currentFloor === 1 ? router1F : router;
-    const defaultStart = currentFloor === 2 ? 'NODE_2F_STAIR_B3_W' : currentFloor === 1 ? 'NODE_1F_STAIR_B3_W' : 'NODE_MAIN_ENTRANCE';
-    const actualFromId = activeRouter.graph[fromId] ? fromId : defaultStart;
+  const computeRoute = (fromId, toId, targetFloor = currentFloor) => {
+    const activeRouter = targetFloor === 2 ? router2F : targetFloor === 1 ? router1F : router;
+    const defaultStart = targetFloor === 2 ? 'NODE_2F_STAIR_B3_W' : targetFloor === 1 ? 'NODE_1F_STAIR_B3_W' : 'NODE_MAIN_ENTRANCE';
+    const nodeExists = Boolean(
+      activeRouter?.nodes?.[fromId] ||
+      activeRouter?.graph?.[fromId] ||
+      activeRouter?.adjacency?.[fromId]
+    );
+    const actualFromId = nodeExists ? fromId : defaultStart;
 
-    if (startNode?.floor !== currentFloor) {
-      if (currentFloor === 2) {
+    if (startNode?.floor !== targetFloor) {
+      if (targetFloor === 2) {
         setStartNode({
           id: 'NODE_2F_STAIR_B3_W',
           name: 'West Staircase',
@@ -151,7 +156,7 @@ export function NavigationProvider({ children }) {
           floor: 2,
           isQR: false,
         });
-      } else if (currentFloor === 1) {
+      } else if (targetFloor === 1) {
         setStartNode({
           id: 'NODE_1F_STAIR_B3_W',
           name: 'West Staircase',
@@ -186,12 +191,23 @@ export function NavigationProvider({ children }) {
   const navigateTo = (destinationRoomOrNode) => {
     let destNodeId = null;
     let target = null;
-    const nodes = currentFloor === 2 ? JIT_2F_NAVIGATION_NODES : currentFloor === 1 ? JIT_1F_NAVIGATION_NODES : JIT_NAVIGATION_NODES;
+    let targetFloor = currentFloor;
+
+    if (
+      destinationRoomOrNode?.floor !== undefined &&
+      destinationRoomOrNode.floor !== null &&
+      destinationRoomOrNode.floor !== currentFloor
+    ) {
+      targetFloor = Number(destinationRoomOrNode.floor);
+      setCurrentFloor(targetFloor);
+    }
+
+    const nodes = targetFloor === 2 ? JIT_2F_NAVIGATION_NODES : targetFloor === 1 ? JIT_1F_NAVIGATION_NODES : JIT_NAVIGATION_NODES;
 
     if (typeof destinationRoomOrNode === 'string') {
-      const resolved = currentFloor === 2
+      const resolved = targetFloor === 2
         ? getJIT2FRoomById(destinationRoomOrNode)
-        : currentFloor === 1
+        : targetFloor === 1
         ? getJIT1FRoomById(destinationRoomOrNode)
         : getJITRoomById(destinationRoomOrNode);
       if (resolved?.doorNode) {
@@ -216,16 +232,16 @@ export function NavigationProvider({ children }) {
       name: target?.name || target?.label || destNodeId,
       x: target?.x ?? nodes[destNodeId]?.x ?? 0,
       y: target?.y ?? nodes[destNodeId]?.y ?? 0,
-      floor: currentFloor,
+      floor: targetFloor,
       roomId: target?.id || null,
     };
 
     setDestinationNode(destObj);
-    const defaultStart = currentFloor === 2 ? 'NODE_2F_STAIR_B3_W' : currentFloor === 1 ? 'NODE_1F_STAIR_B3_W' : 'NODE_MAIN_ENTRANCE';
-    const startId = (startNode?.floor === currentFloor && startNode?.id)
+    const defaultStart = targetFloor === 2 ? 'NODE_2F_STAIR_B3_W' : targetFloor === 1 ? 'NODE_1F_STAIR_B3_W' : 'NODE_MAIN_ENTRANCE';
+    const startId = (startNode?.floor === targetFloor && startNode?.id)
       ? startNode.id
       : defaultStart;
-    computeRoute(startId, destNodeId);
+    computeRoute(startId, destNodeId, targetFloor);
   };
 
   const clearRoute = () => {

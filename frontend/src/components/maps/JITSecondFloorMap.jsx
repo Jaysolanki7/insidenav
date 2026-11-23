@@ -276,8 +276,14 @@ export default function JITSecondFloorMap({
   const zoomFactor = cam ? cam.scale / Math.max(fitBase.scale, 0.0001) : 1;
 
   const routePoints = useMemo(() => {
-    if (!route || !route.points || route.points.length === 0) return [];
-    return route.points.map((p) => `${p.x},${p.y}`);
+    if (!route) return [];
+    if (route.path_nodes && route.path_nodes.length > 0) {
+      return route.path_nodes.map((n) => `${n.x},${n.y}`);
+    }
+    if (route.points && route.points.length > 0) {
+      return route.points.map((p) => `${p.x},${p.y}`);
+    }
+    return [];
   }, [route]);
 
   const searchResults = useMemo(() => {
