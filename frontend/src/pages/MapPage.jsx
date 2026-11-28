@@ -1,15 +1,26 @@
-import React, { useEffect, useState } from 'react';
-import { useSearchParams, useParams } from 'react-router-dom';
-import Header from '../components/Header';
-import FloorMap from '../components/Map/FloorMap';
-import FloorSelector from '../components/Map/FloorSelector';
-import QuickFilterBar from '../components/Map/QuickFilterBar';
-import RoomDetailCard from '../components/Map/RoomDetailCard';
-import SearchModal from '../components/Search/SearchModal';
-import AIAssistantDrawer from '../components/AI/AIAssistantDrawer';
-import { useNavigation } from '../context/NavigationContext';
-import { fetchFloorMap, fetchBuildingById } from '../api/client';
-import { Navigation, X, Building2, Footprints, Layers, ChevronDown, ChevronUp, CheckCircle2, QrCode } from 'lucide-react';
+import React, { useEffect, useState } from "react";
+import { useSearchParams, useParams } from "react-router-dom";
+import Header from "../components/Header";
+import FloorMap from "../components/Map/FloorMap";
+import FloorSelector from "../components/Map/FloorSelector";
+import QuickFilterBar from "../components/Map/QuickFilterBar";
+import RoomDetailCard from "../components/Map/RoomDetailCard";
+import StartingLocationModal from "../components/Map/StartingLocationModal";
+import SearchModal from "../components/Search/SearchModal";
+import AIAssistantDrawer from "../components/AI/AIAssistantDrawer";
+import { useNavigation } from "../context/NavigationContext";
+import { fetchFloorMap, fetchBuildingById } from "../api/client";
+import {
+  Navigation,
+  X,
+  Building2,
+  Footprints,
+  Layers,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  QrCode,
+} from "lucide-react";
 
 export default function MapPage() {
   const { buildingCode } = useParams();
@@ -28,6 +39,7 @@ export default function MapPage() {
   const [floorData, setFloorData] = useState(null);
   const [loading, setLoading] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
+  const [showStartModal, setShowStartModal] = useState(true);
 
   useEffect(() => {
     if (buildingCode) {
@@ -35,14 +47,21 @@ export default function MapPage() {
     }
   }, [buildingCode, setActiveBuilding]);
 
-  const activeBuildingCode = buildingCode || activeBuilding || 'jit-college-main';
+  const activeBuildingCode =
+    buildingCode || activeBuilding || "jit-college-main";
 
   // Read QR starting position, destination and floor query parameters from URL
   // Example: /map?qr=NODE_MAIN_ENTRANCE or /map?floor=0&dest=r-102
   useEffect(() => {
-    const qrParam = searchParams.get('qr') || searchParams.get('entrance') || searchParams.get('start');
-    const floorParam = searchParams.get('floor');
-    const destParam = searchParams.get('dest') || searchParams.get('room') || searchParams.get('to');
+    const qrParam =
+      searchParams.get("qr") ||
+      searchParams.get("entrance") ||
+      searchParams.get("start");
+    const floorParam = searchParams.get("floor");
+    const destParam =
+      searchParams.get("dest") ||
+      searchParams.get("room") ||
+      searchParams.get("to");
 
     if (floorParam !== null && floorParam !== undefined) {
       setCurrentFloor(parseInt(floorParam, 10));
@@ -50,6 +69,13 @@ export default function MapPage() {
 
     if (qrParam) {
       setStartFromQR(qrParam);
+    } else {
+      // If user navigated to map without a specific QR, ask where they are standing right now
+      const seen = sessionStorage.getItem("insideNav_startPromptSeen");
+      if (!seen) {
+        setShowStartModal(true);
+        sessionStorage.setItem("insideNav_startPromptSeen", "true");
+      }
     }
 
     if (destParam) {
@@ -83,27 +109,38 @@ export default function MapPage() {
         <div className="flex items-center gap-2">
           <Building2 className="w-4 h-4 text-[#147D55]" />
           <span className="font-bold text-[#17251F]">
-            {activeBuilding === 'symd-college'
-              ? 'S.Y.M.D. COLLEGE'
-              : activeBuilding === 'jry-pharmacy-college'
-              ? 'JRY PHARMACY COLLEGE'
-              : 'J.I.T. (COLLEGE BUILDING)'}
+            {activeBuilding === "symd-college"
+              ? "S.Y.M.D. COLLEGE"
+              : activeBuilding === "jry-pharmacy-college"
+                ? "JRY PHARMACY COLLEGE"
+                : "J.I.T. (COLLEGE BUILDING)"}
           </span>
           <span className="text-[#68766F]">•</span>
           <span className="text-[#147D55] font-semibold">
             {currentFloor === 2
-              ? 'Second Floor (DRG. JIT/P/4)'
+              ? "Second Floor (DRG. JIT/P/4)"
               : currentFloor === 1
-              ? 'First Floor (DRG. JIT/P/3)'
-              : 'Ground Floor (DRG. JIT/P/2)'}
+                ? "First Floor (DRG. JIT/P/3)"
+                : "Ground Floor (DRG. JIT/P/2)"}
           </span>
         </div>
-        <div className="text-[#68766F] hidden sm:flex items-center gap-2 text-[11px]">
-          <span>Start Point:</span>
-          <span className="text-[#147D55] bg-[#E8F3ED] border border-[#C7E3D4] px-2 py-0.5 rounded-[6px] font-semibold flex items-center gap-1">
-            <QrCode className="w-3 h-3 text-[#147D55]" />
-            {startNode?.name?.split(' ')[0] || (currentFloor >= 1 ? 'West Staircase' : 'Main Entrance')}
-          </span>
+        <div className="flex items-center gap-2 text-[11px]">
+          <span className="text-[#68766F] hidden sm:inline">Start Point:</span>
+          <button
+            type="button"
+            onClick={() => setShowStartModal(true)}
+            className="text-[#147D55] bg-[#E8F3ED] hover:bg-[#D8ECDF] border border-[#C7E3D4] px-2.5 py-1 rounded-[6px] font-semibold flex items-center gap-1.5 cursor-pointer transition-all shadow-2xs hover:scale-102 active:scale-98"
+            title="Click to set or change your current starting location"
+          >
+            <QrCode className="w-3.5 h-3.5 text-[#147D55]" />
+            <span className="truncate max-w-[130px] sm:max-w-none">
+              {startNode?.name?.split(" ")[0] ||
+                (currentFloor >= 1 ? "West Staircase" : "Main Entrance")}
+            </span>
+            <span className="text-[10px] text-[#147D55]/80 underline decoration-dotted font-normal ml-0.5">
+              Change
+            </span>
+          </button>
         </div>
       </div>
 
@@ -128,12 +165,15 @@ export default function MapPage() {
                   <div className="flex items-center gap-2.5 text-xs text-[#68766F] pt-0.5">
                     <span className="flex items-center gap-1 text-[#147D55] font-semibold">
                       <Footprints className="w-3.5 h-3.5" />
-                      {activeRoute.distance_meters}m (~{activeRoute.estimated_seconds}s walk)
+                      {activeRoute.distance_meters}m (~
+                      {activeRoute.estimated_seconds}s walk)
                     </span>
                     <span>•</span>
                     <span className="flex items-center gap-1 text-[#68766F]">
                       <Layers className="w-3.5 h-3.5 text-[#147D55]" />
-                      {currentFloor === 1 ? 'First Floor Corridor' : 'Ground Floor Corridor'}
+                      {currentFloor === 1
+                        ? "First Floor Corridor"
+                        : "Ground Floor Corridor"}
                     </span>
                   </div>
                 </div>
@@ -146,7 +186,11 @@ export default function MapPage() {
                   className="px-2.5 py-1.5 text-[#17251F] hover:bg-[#F5F7F5] border border-[#E4EAE5] rounded-[8px] transition-all duration-200 text-xs flex items-center gap-1 font-semibold cursor-pointer btn-interactive"
                 >
                   <span>Steps</span>
-                  {showSteps ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+                  {showSteps ? (
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  ) : (
+                    <ChevronDown className="w-3.5 h-3.5" />
+                  )}
                 </button>
 
                 <button
@@ -165,7 +209,10 @@ export default function MapPage() {
             {showSteps && activeRoute.instructions && (
               <div className="pt-2 border-t border-[#E4EAE5] space-y-1 text-xs text-[#17251F] panel-enter-up max-h-48 overflow-y-auto">
                 {activeRoute.instructions.map((step, idx) => (
-                  <div key={idx} className="flex items-center gap-2 py-1 px-2.5 rounded-[8px] bg-[#F5F7F5]">
+                  <div
+                    key={idx}
+                    className="flex items-center gap-2 py-1 px-2.5 rounded-[8px] bg-[#F5F7F5]"
+                  >
                     <CheckCircle2 className="w-3.5 h-3.5 text-[#147D55] shrink-0" />
                     <span>{step}</span>
                   </div>
@@ -179,6 +226,10 @@ export default function MapPage() {
 
         <RoomDetailCard />
         <SearchModal />
+        <StartingLocationModal
+          isOpen={showStartModal}
+          onClose={() => setShowStartModal(false)}
+        />
         <AIAssistantDrawer />
       </main>
     </div>

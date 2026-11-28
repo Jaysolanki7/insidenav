@@ -92,8 +92,8 @@ function runY(prefix, x, ys, name) {
 }
 
 /* Main spine, split around the Enatrium rotunda. */
-runX('M', MAIN_Y, [150, 162, 177, 193, 218, 234, 245, 264, 276, 290, 301, 316, 326, 338, 341, 356, 365, 380, 396, 409, 425, 436], 'Main corridor');
-runX('ME', MAIN_Y, [484, 499, 512, 523, 534, 550, 564, 585, 604, 612, 623, 645, 647, 660, 683, 692, 696, 700, 727, 733, 748, 770, 782, 790], 'Main corridor');
+runX('M', MAIN_Y, [150, 162, 177, 193, 218, 234, 245, 264, 276, 290, 301, 316, 326, 338, 341, 356, 360, 365, 380, 396, 409, 425, 436], 'Main corridor');
+runX('ME', MAIN_Y, [484, 499, 512, 523, 534, 540, 550, 564, 585, 604, 612, 623, 645, 647, 660, 683, 692, 696, 700, 727, 733, 748, 770, 782, 790], 'Main corridor');
 
 /* North-west wing. */
 runX('NW', NW_Y, [14, 28, 50, 70, 97, 120, 137, 162, 184, 192, 221, 235, 248], 'North-west wing corridor');
@@ -113,7 +113,7 @@ runY('A380', 380, [246, 279, 302, 326], 'Administration corridor');
 runY('A409', 409, [279, 302], 'Administration corridor');
 
 /* Block 4 lower corridor and courtyard corridors. */
-runX('L4', LOWER_B4_Y, [540, 578, 595, 613, 637, 660], 'Block 4 lower corridor');
+runX('L4', LOWER_B4_Y, [540, 578, 595, 604, 613, 637, 647, 660], 'Block 4 lower corridor');
 runY('B4W', 540, [279, 326], 'Block 4 corridor');
 runY('B4E', 660, [279, 326], 'Block 4 corridor');
 runY('B4CW', 604, [279, 326], 'Block 4 courtyard corridor');
@@ -123,46 +123,27 @@ runY('V612', 612, [245, 279], 'Auditorium corridor');
 /* East wing. */
 runY('E', EAST_X, [180, 198, 244, 279, 311, 367, 380], 'East wing corridor');
 
-/* Junctions between the spine and the branch corridors. */
-link('M-162', 'W-279');
-link('M-177', 'W-279');
-link('M-193', 'W-292');
-link('M-218', 'W-223');
-link('M-234', 'W-258');
-link('M-245', 'W-279');
-link('M-264', 'B2W-279');
-link('M-276', 'B2W-279');
-link('M-290', 'B2W-279');
-link('M-301', 'B2W-279');
-link('M-316', 'B2W-279');
-link('M-326', 'B2W-279');
-link('M-338', 'B2E-279');
-link('M-341', 'B2E-279');
-link('M-356', 'B2E-279');
-link('M-365', 'B2E-279');
-link('M-380', 'A380-279');
-link('M-396', 'A380-279');
-link('M-409', 'A409-279');
-link('M-425', 'A409-279');
-link('ME-499', 'A409-302');
-link('ME-512', 'A409-302');
-link('ME-534', 'B4CW-279');
-link('ME-550', 'B4CW-279');
-link('ME-540', 'B4W-279');
-link('ME-660', 'B4E-279');
-link('ME-645', 'B4CE-279');
-link('ME-647', 'B4CE-279');
-link('ME-612', 'V612-279');
-link('ME-623', 'B4CW-279');
-link('ME-782', 'E-279');
-link('ME-790', 'E-279');
+/* Junctions between the spine and the branch corridors (orthogonal corridor intersections only). */
+link('M-162', 'W-279');       // West vertical corridor (Block 1) intersection
+link('M-276', 'B2W-279');     // Block 2 West corridor intersection
+link('M-360', 'B2E-279');     // Block 2 East corridor intersection
+link('M-380', 'A380-279');    // Administration West corridor intersection
+link('M-409', 'A409-279');    // Administration Mid corridor intersection
+
+link('ME-540', 'B4W-279');    // Block 4 West corridor intersection
+link('ME-604', 'B4CW-279');   // Block 4 Courtyard West corridor intersection
+link('ME-612', 'V612-279');   // Auditorium corridor intersection
+link('ME-647', 'B4CE-279');   // Block 4 Courtyard East corridor intersection
+link('ME-660', 'B4E-279');    // Block 4 East corridor intersection
+link('ME-782', 'E-279');      // East wing corridor intersection
+
 link('B2N-276', 'B2W-235');
 link('B2N-360', 'B2E-235');
 link('B2S-276', 'B2W-326');
 link('B2S-360', 'B2E-326');
 link('L4-540', 'B4W-326');
 link('L4-660', 'B4E-326');
-link('B4CW-326', 'L4-613');
+link('B4CW-326', 'L4-604');
 link('B4CE-326', 'L4-647');
 link('A380-326', 'B2S-356');
 link('A409-302', 'A380-302');

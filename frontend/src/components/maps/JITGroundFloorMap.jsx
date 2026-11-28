@@ -36,13 +36,14 @@ let measureCtx = null;
 const measureCache = new Map();
 
 function measureLabel(text, fontPx, fontWeight = 500) {
-  const key = `${fontWeight}|${fontPx}|${text}`;
+  const roundedFont = Math.round(fontPx * 10) / 10;
+  const key = `${fontWeight}|${roundedFont}|${text}`;
   const cached = measureCache.get(key);
   if (cached !== undefined) return cached;
   if (!measureCtx) {
     measureCtx = document.createElement('canvas').getContext('2d');
   }
-  measureCtx.font = `${fontWeight} ${fontPx}px ${LABEL_FONT_FAMILY}`;
+  measureCtx.font = `${fontWeight} ${roundedFont}px ${LABEL_FONT_FAMILY}`;
   const width = measureCtx.measureText(text).width;
   measureCache.set(key, width);
   return width;
@@ -111,6 +112,8 @@ export default function JITGroundFloorMap({
   const sizeRef = useRef({ w: 1200, h: 620 });
   const hasInteractedRef = useRef(false);
   const dragRef = useRef(null);
+  const rafRef = useRef(null);
+  const pendingCamRef = useRef(null);
 
   const [size, setSize] = useState({ w: 1200, h: 620 });
   const [cam, setCam] = useState(null);
@@ -118,7 +121,6 @@ export default function JITGroundFloorMap({
   const [dragging, setDragging] = useState(false);
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
-  const [hoveredRoom, setHoveredRoom] = useState(null);
 
   const kyRatio = mode === '3d' ? 0.66 : 1;
 
@@ -213,6 +215,13 @@ export default function JITGroundFloorMap({
     setDragging(true);
   };
 
+  /* Cancel pending animation frame on unmount */
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
   const handlePointerMove = (event) => {
     const drag = dragRef.current;
     const current = camRef.current;
@@ -226,14 +235,32 @@ export default function JITGroundFloorMap({
       event.currentTarget.setPointerCapture?.(drag.pointerId);
     }
     if (!drag.moved) return;
-    setCam({
+
+    pendingCamRef.current = {
       cx: drag.cx - dx / current.scale,
       cy: drag.cy - dy / (current.scale * kyRatio),
       scale: current.scale,
-    });
+    };
+
+    if (!rafRef.current) {
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        if (pendingCamRef.current) {
+          setCam(pendingCamRef.current);
+        }
+      });
+    }
   };
 
   const handlePointerUp = (event) => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    if (pendingCamRef.current) {
+      setCam(pendingCamRef.current);
+      pendingCamRef.current = null;
+    }
     if (event.currentTarget.hasPointerCapture?.(event.pointerId)) {
       event.currentTarget.releasePointerCapture(event.pointerId);
     }
@@ -287,7 +314,6 @@ export default function JITGroundFloorMap({
   const tx = (cam ? size.w / 2 - cam.cx * kx : 0);
   const ty = (cam ? size.h / 2 - cam.cy * ky : 0);
   const toScreen = (x, y) => ({ x: x * kx + tx, y: y * ky + ty });
-  const zoomFactor = cam ? cam.scale / computeFit().scale : 1;
 
   const routePoints = useMemo(() => {
     if (!route?.path_nodes?.length) return [];
@@ -309,14 +335,24 @@ export default function JITGroundFloorMap({
       }));
   }, []);
 
-  /* ---------------- label layout (place every room, then declutter) ---------------- */
-  const labels = useMemo(() => {
-    if (!cam) return [];
-    const fontPx = labelFontSize(zoomFactor);
+  /* ---------------- label layout (place every room, then declutter) ----------------
+   * Optimization: Decouple spatial collision decluttering from screen translations (tx, ty).
+   * Collision layout is strictly dependent on zoom scale and room selection.
+   * During panning, the expensive collision loops run 0 times (100% cached)!
+   */
+  const fitScale = useMemo(() => computeFit().scale, [computeFit]);
+  const currentScale = cam?.scale ?? fitScale;
+  const zoomFactor = currentScale / fitScale;
+  const zoomBucket = Math.round(zoomFactor * 6) / 6;
+
+  const relativeLabels = useMemo(() => {
+    const fontPx = labelFontSize(zoomBucket);
     const lineH = fontPx * 1.16;
     const padX = 3.5;
     const padY = 2.4;
-    const margin = 5;
+
+    const baseKx = fitScale * zoomBucket;
+    const baseKy = baseKx * kyRatio;
 
     const CELL = 56;
     const grid = new Map();
@@ -371,17 +407,9 @@ export default function JITGroundFloorMap({
     const placed = [];
     for (const item of ordered) {
       const { room, isSelected, isDestination } = item;
-      const anchor = toScreen(room.x, room.y);
-      if (
-        anchor.x < margin - 60 ||
-        anchor.x > size.w - margin + 60 ||
-        anchor.y < margin - 40 ||
-        anchor.y > size.h - margin + 40
-      ) {
-        continue;
-      }
+      const baseAnchorX = room.x * baseKx;
+      const baseAnchorY = room.y * baseKy;
 
-      // Label shapes, closest to the room's own name first: one line, then two.
       const variants = [];
       const addVariant = (lines) => {
         const widths = lines.map((line) => measureLabel(line, fontPx));
@@ -411,13 +439,11 @@ export default function JITGroundFloorMap({
       let chosen = null;
       for (const offset of offsets) {
         for (const variant of variants) {
-          const maxLeft = Math.max(margin, size.w - margin - variant.boxW);
-          const maxTop = Math.max(margin, size.h - margin - variant.boxH);
-          const left = clamp(anchor.x + offset.dx - variant.boxW / 2, margin, maxLeft);
-          const top = clamp(anchor.y + offset.dy - variant.boxH / 2, margin, maxTop);
+          const left = baseAnchorX + offset.dx - variant.boxW / 2;
+          const top = baseAnchorY + offset.dy - variant.boxH / 2;
           const box = { left, top, right: left + variant.boxW, bottom: top + variant.boxH };
           if (!overlaps(box)) {
-            chosen = { variant, box };
+            chosen = { variant, box, dx: offset.dx, dy: offset.dy };
             break;
           }
         }
@@ -425,48 +451,80 @@ export default function JITGroundFloorMap({
       }
 
       if (!chosen) {
-        // A selected room or an active destination is never dropped.
         if (!isSelected && !isDestination) continue;
         const variant = variants[0];
-        const maxLeft = Math.max(margin, size.w - margin - variant.boxW);
-        const maxTop = Math.max(margin, size.h - margin - variant.boxH);
-        const left = clamp(anchor.x - variant.boxW / 2, margin, maxLeft);
-        const top = clamp(anchor.y - variant.boxH / 2, margin, maxTop);
-        chosen = { variant, box: { left, top, right: left + variant.boxW, bottom: top + variant.boxH } };
+        const left = baseAnchorX - variant.boxW / 2;
+        const top = baseAnchorY - variant.boxH / 2;
+        chosen = { variant, box: { left, top, right: left + variant.boxW, bottom: top + variant.boxH }, dx: 0, dy: 0 };
       }
 
       remember(chosen.box);
-      const cx = (chosen.box.left + chosen.box.right) / 2;
-      const cy = (chosen.box.top + chosen.box.bottom) / 2;
-      const containsAnchor =
-        anchor.x >= chosen.box.left &&
-        anchor.x <= chosen.box.right &&
-        anchor.y >= chosen.box.top &&
-        anchor.y <= chosen.box.bottom;
-      // Displaced labels keep a subtle leader line back to their own room.
-      const leader = containsAnchor
-        ? null
-        : {
-            x1: anchor.x,
-            y1: anchor.y,
-            x2: clamp(anchor.x, chosen.box.left + 3, chosen.box.right - 3),
-            y2: clamp(anchor.y, chosen.box.top + 3, chosen.box.bottom - 3),
-          };
 
       placed.push({
         ...item,
         fontPx,
         lineH,
-        centerX: cx,
-        centerY: cy,
-        box: chosen.box,
+        boxW: chosen.variant.boxW,
+        boxH: chosen.variant.boxH,
         lines: chosen.variant.lines,
         lineWidths: chosen.variant.widths,
-        leader,
+        relOffsetX: chosen.dx,
+        relOffsetY: chosen.dy,
       });
     }
     return placed;
-  }, [cam, destinationNode?.id, selectedRoom?.id, size, zoomFactor, kx, ky, tx, ty]);
+  }, [zoomBucket, selectedRoom?.id, destinationNode?.id, kyRatio, fitScale]);
+
+  /* Map relative cached labels to screen viewport with fast linear offset */
+  const labels = useMemo(() => {
+    if (!cam || !relativeLabels.length) return [];
+    const result = [];
+    for (let i = 0; i < relativeLabels.length; i++) {
+      const item = relativeLabels[i];
+      const room = item.room;
+      const anchorX = room.x * kx + tx;
+      const anchorY = room.y * ky + ty;
+
+      // Viewport culling: skip rendering labels completely outside screen bounds
+      if (
+        anchorX < -80 ||
+        anchorX > size.w + 80 ||
+        anchorY < -60 ||
+        anchorY > size.h + 60
+      ) {
+        continue;
+      }
+
+      const cx = anchorX + item.relOffsetX;
+      const cy = anchorY + item.relOffsetY;
+      const boxLeft = cx - item.boxW / 2;
+      const boxTop = cy - item.boxH / 2;
+
+      const hasDisplacement = Math.abs(item.relOffsetX) > 2 || Math.abs(item.relOffsetY) > 2;
+      const leader = hasDisplacement
+        ? {
+            x1: anchorX,
+            y1: anchorY,
+            x2: clamp(anchorX, boxLeft + 3, boxLeft + item.boxW - 3),
+            y2: clamp(anchorY, boxTop + 3, boxTop + item.boxH - 3),
+          }
+        : null;
+
+      result.push({
+        ...item,
+        centerX: cx,
+        centerY: cy,
+        box: {
+          left: boxLeft,
+          top: boxTop,
+          right: boxLeft + item.boxW,
+          bottom: boxTop + item.boxH,
+        },
+        leader,
+      });
+    }
+    return result;
+  }, [relativeLabels, cam, kx, ky, tx, ty, size.w, size.h]);
 
   const startPoint = cam && startNode ? toScreen(startNode.x, startNode.y) : null;
   const destinationPoint = cam && destinationNode ? toScreen(destinationNode.x, destinationNode.y) : null;
@@ -503,14 +561,6 @@ export default function JITGroundFloorMap({
           <clipPath id="corridorClip">
             <rect x={6} y={84} width={829} height={304} />
           </clipPath>
-          {/* Route glow filter */}
-          <filter id="routeGlow" x="-50%" y="-50%" width="200%" height="200%">
-            <feGaussianBlur stdDeviation="3" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
 
         <rect x={0} y={0} width={size.w} height={size.h} fill="#F8FAFC" />
@@ -562,7 +612,6 @@ export default function JITGroundFloorMap({
           <g clipPath="url(#planClip)">
             {roomHitRegions.map(({ room, rectX, rectY, rectW, rectH }) => {
               const isSelected = selectedRoom?.id === room.id;
-              const isHovered = hoveredRoom === room.id;
               return (
                 <rect
                   key={`hit-${room.id}`}
@@ -570,20 +619,18 @@ export default function JITGroundFloorMap({
                   y={rectY}
                   width={rectW}
                   height={rectH}
-                  fill={isSelected ? '#1D4ED8' : isHovered ? '#3B82F6' : 'transparent'}
-                  fillOpacity={isSelected ? 0.22 : isHovered ? 0.09 : 0}
-                  stroke={isSelected ? '#1D4ED8' : isHovered ? '#3B82F6' : 'none'}
-                  strokeWidth={isSelected ? 2 / kx : isHovered ? 1.2 / kx : 0}
-                  strokeOpacity={isSelected ? 0.85 : isHovered ? 0.5 : 0}
+                  fill={isSelected ? '#1D4ED8' : 'transparent'}
+                  fillOpacity={isSelected ? 0.22 : 0}
+                  stroke={isSelected ? '#1D4ED8' : 'none'}
+                  strokeWidth={isSelected ? 2 / kx : 0}
+                  strokeOpacity={isSelected ? 0.85 : 0}
                   rx={1.5 / kx}
-                  className="cursor-pointer"
+                  className="cursor-pointer transition-all duration-150 hover:fill-[#3B82F6] hover:fill-opacity-15 hover:stroke-[#3B82F6] hover:stroke-opacity-50"
                   style={{ pointerEvents: 'all' }}
                   onClick={(event) => {
                     event.stopPropagation();
                     handleSelectRoom(room);
                   }}
-                  onPointerEnter={() => setHoveredRoom(room.id)}
-                  onPointerLeave={() => setHoveredRoom((prev) => (prev === room.id ? null : prev))}
                   role="button"
                   tabIndex={0}
                   aria-label={`Select ${room.name}`}
@@ -632,29 +679,28 @@ export default function JITGroundFloorMap({
             </g>
           )}
 
-          {/* Active navigation route: white casing + teal centreline + subtle glow */}
+          {/* Active navigation route: soft halo casing + crisp white edge + teal centreline */}
           {routePoints.length > 1 && (
             <g fill="none" strokeLinecap="round" strokeLinejoin="round" clipPath="url(#corridorClip)">
-              {/* Glow pass */}
+              {/* Soft glow casing - fast GPU rasterized without CPU Gaussian blur filter */}
               <polyline
                 points={routePoints.join(' ')}
-                stroke="#0EA5E9"
-                strokeWidth={6 / kx}
-                opacity="0.25"
-                filter="url(#routeGlow)"
+                stroke="#38BDF8"
+                strokeWidth={7.5 / kx}
+                strokeOpacity={0.3}
               />
-              {/* White casing */}
+              {/* White crisp border */}
               <polyline
                 points={routePoints.join(' ')}
                 stroke="#FFFFFF"
-                strokeWidth={5.5 / kx}
-                opacity="0.95"
+                strokeWidth={5 / kx}
+                opacity={0.95}
               />
-              {/* Teal centreline */}
+              {/* Teal centreline with smooth corridor flow */}
               <polyline
                 points={routePoints.join(' ')}
                 stroke="#0284C7"
-                strokeWidth={2.6 / kx}
+                strokeWidth={2.4 / kx}
                 className="animate-route-flow"
               />
             </g>
@@ -703,9 +749,9 @@ export default function JITGroundFloorMap({
         <g style={{ pointerEvents: 'none' }}>
           {startPoint && (
             <g transform={`translate(${startPoint.x} ${startPoint.y})`} filter="url(#markerShadow)">
-              <circle r="12" fill="#1D6FE0" fillOpacity="0.2" className="map-beacon-pulse" />
+              <circle r="12" fill="#ff0000" fillOpacity="0.2" className="map-beacon-pulse" />
               <circle r="7" fill="#FFFFFF" />
-              <circle r="5" fill="#1D6FE0" />
+              <circle r="5" fill="#ff0000" />
               <circle r="1.9" fill="#FFFFFF" />
             </g>
           )}

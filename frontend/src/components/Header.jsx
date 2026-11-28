@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import {
   Bot,
   Building2,
@@ -8,17 +8,25 @@ import {
   Layers,
   ChevronDown,
   Compass,
-} from 'lucide-react';
-import { useNavigation } from '../context/NavigationContext';
-import AboutModal from './common/AboutModal';
-import InsideNavLogo from './common/InsideNavLogo';
+} from "lucide-react";
+import { useNavigation } from "../context/NavigationContext";
+import AboutModal from "./common/AboutModal";
+import InsideNavLogo from "./common/InsideNavLogo";
 
 export default function Header() {
-  const { setIsAiOpen, activeBuilding, setActiveBuilding, currentFloor, setCurrentFloor } = useNavigation();
+  const {
+    setIsAiOpen,
+    activeBuilding,
+    setActiveBuilding,
+    currentFloor,
+    setCurrentFloor,
+  } = useNavigation();
   const [isAboutOpen, setIsAboutOpen] = useState(false);
   const location = useLocation();
 
-  const isMapRoute = location.pathname.startsWith('/map') || location.pathname.startsWith('/building');
+  const isMapRoute =
+    location.pathname.startsWith("/map") ||
+    location.pathname.startsWith("/building");
 
   return (
     <>
@@ -53,9 +61,13 @@ export default function Header() {
                 aria-label="Select Building"
                 className="appearance-none bg-slate-50 hover:bg-slate-100/80 active:bg-slate-100 border border-slate-200 rounded-lg pl-7 pr-6 py-1 text-xs font-semibold text-slate-800 cursor-pointer focus:outline-none focus:ring-1 focus:ring-teal-600 focus:bg-white shadow-xs transition-all duration-200"
               >
-                <option value="jit-college-main">J.I.T. College Main Building</option>
+                <option value="jit-college-main">
+                  J.I.T. College Main Building
+                </option>
                 <option value="symd-college">S.Y.M.D. College</option>
-                <option value="jry-pharmacy-college">JRY Pharmacy College</option>
+                <option value="jry-pharmacy-college">
+                  JRY Pharmacy College
+                </option>
               </select>
               <ChevronDown className="w-3 h-3 text-slate-400 absolute right-2 pointer-events-none transition-transform duration-200 group-hover:translate-y-0.5 group-focus-within:rotate-180" />
             </div>
@@ -120,16 +132,6 @@ export default function Header() {
           >
             <HelpCircle className="w-4 h-4" />
           </button>
-
-          {/* Staff Login Link */}
-          <Link
-            to="/admin"
-            title="Staff and administration login"
-            className="flex items-center gap-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 border border-transparent hover:border-slate-200 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-200 btn-interactive"
-          >
-            <Lock className="w-3.5 h-3.5 text-slate-500" />
-            <span className="hidden sm:inline text-xs">Staff Login</span>
-          </Link>
         </div>
       </header>
 
