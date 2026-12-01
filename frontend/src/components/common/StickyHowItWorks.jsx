@@ -281,7 +281,7 @@ export default function StickyHowItWorks() {
                         <span className="text-emerald-400 font-bold font-mono">100% VERIFIED</span>
                       </div>
                       <div className="text-slate-200 text-xs font-semibold">
-                        Jaipur Institute of Technology — Main Porch
+                        Jawaharlal Institute of Technology — Main Porch
                       </div>
                       <div className="text-[10px] text-slate-500 font-mono mt-0.5">
                         Corridor Coordinates: (462, 336) · Ground Floor
