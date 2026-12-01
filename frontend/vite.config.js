@@ -12,7 +12,7 @@ export default defineConfig({
     ],
     proxy: {
       '/api': {
-        target: 'http://localhost:8000',
+        target: 'https://backend-tau-seven-97.vercel.app',
         changeOrigin: true,
       },
     },
