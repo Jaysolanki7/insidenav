@@ -1,7 +1,6 @@
 import React from 'react';
 import { X, ShieldCheck, Map, Compass, QrCode, Building2, ExternalLink } from 'lucide-react';
 import { Button, Badge } from '../ui';
-import InsideNavLogo from './InsideNavLogo';
 import ModalPortal from './ModalPortal';
 
 export default function AboutModal({ isOpen, onClose }) {
@@ -31,7 +30,7 @@ export default function AboutModal({ isOpen, onClose }) {
         {/* Header */}
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-[12px] bg-slate-900 text-white flex items-center justify-center border border-slate-800">
-            <InsideNavLogo size={24} />
+
           </div>
           <div>
             <div className="flex items-center gap-2">
