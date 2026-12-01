@@ -8,11 +8,13 @@ import {
   Compass,
   Navigation,
   X,
+  Loader2,
 } from 'lucide-react';
 import { useNavigation } from '../../context/NavigationContext';
 import ModalPortal from '../common/ModalPortal';
 
 export default function StartingLocationModal({ isOpen, onClose }) {
+  const [isSubmittingRoute, setIsSubmittingRoute] = useState(false);
   const {
     currentFloor,
     setCurrentFloor,
@@ -156,19 +158,25 @@ export default function StartingLocationModal({ isOpen, onClose }) {
   };
 
   const applyStartAndDestination = async (startItem, destItem) => {
-    const startObj = normalizeStartNode(startItem || presets[0]);
-    if (startObj.floor !== currentFloor) {
-      setCurrentFloor(startObj.floor);
-    }
-    setStartNode(startObj);
+    if (isSubmittingRoute) return;
+    setIsSubmittingRoute(true);
+    try {
+      const startObj = normalizeStartNode(startItem || presets[0]);
+      if (startObj.floor !== currentFloor) {
+        setCurrentFloor(startObj.floor);
+      }
+      setStartNode(startObj);
 
-    if (destItem) {
-      setSelectedRoom(destItem);
-      await navigateTo(destItem, null, startObj);
-    } else if (destinationNode) {
-      await computeRoute(startObj.id, destinationNode.id, startObj.floor);
+      if (destItem) {
+        setSelectedRoom(destItem);
+        await navigateTo(destItem, null, startObj);
+      } else if (destinationNode) {
+        await computeRoute(startObj.id, destinationNode.id, startObj.floor);
+      }
+      onClose();
+    } finally {
+      setIsSubmittingRoute(false);
     }
-    onClose();
   };
 
   const handlePickItem = (item) => {
@@ -418,12 +426,22 @@ export default function StartingLocationModal({ isOpen, onClose }) {
             {selectedStart && selectedDest && (
               <button
                 type="button"
+                disabled={isSubmittingRoute}
                 onClick={() => applyStartAndDestination(selectedStart, selectedDest)}
-                className="text-xs font-bold bg-[#147D55] hover:bg-[#105C3F] text-white px-4 py-2 rounded-[10px] flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+                className="text-xs font-bold bg-[#147D55] hover:bg-[#105C3F] disabled:opacity-70 disabled:cursor-not-allowed text-white px-4 py-2 rounded-[10px] flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
               >
-                <Navigation className="w-3.5 h-3.5" />
-                <span>Show Route</span>
-                <Check className="w-3.5 h-3.5" />
+                {isSubmittingRoute ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Loading Route...</span>
+                  </>
+                ) : (
+                  <>
+                    <Navigation className="w-3.5 h-3.5" />
+                    <span>Show Route</span>
+                    <Check className="w-3.5 h-3.5" />
+                  </>
+                )}
               </button>
             )}
           </div>

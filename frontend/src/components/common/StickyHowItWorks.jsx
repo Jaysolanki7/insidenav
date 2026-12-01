@@ -122,7 +122,7 @@ export default function StickyHowItWorks() {
         {/* DESKTOP DUAL-COLUMN INTERACTIVE STORYTELLING (>= 768px)        */}
         {/* ============================================================== */}
         <div className="hidden md:grid md:grid-cols-12 gap-8 lg:gap-12 items-start">
-          
+
           {/* Left Column: Narrative Step Cards (Scrollable sequence) */}
           <div className="md:col-span-5 flex flex-col gap-5">
             {STEPS.map((stepItem, idx) => {
@@ -134,11 +134,10 @@ export default function StickyHowItWorks() {
                   key={stepItem.id}
                   ref={(el) => (stepRefs.current[idx] = el)}
                   onClick={() => scrollToStep(idx)}
-                  className={`p-6 rounded-2xl transition-all duration-300 cursor-pointer border text-left relative overflow-hidden select-none ${
-                    isActive
-                      ? 'bg-slate-900 text-white border-slate-700/80 shadow-xl shadow-slate-900/10 scale-[1.02]'
-                      : 'bg-slate-50/70 hover:bg-slate-100/80 text-slate-700 border-slate-200/80 hover:border-slate-300'
-                  }`}
+                  className={`p-6 rounded-2xl transition-all duration-300 cursor-pointer border text-left relative overflow-hidden select-none ${isActive
+                    ? 'bg-slate-900 text-white border-slate-700/80 shadow-xl shadow-slate-900/10 scale-[1.02]'
+                    : 'bg-slate-50/70 hover:bg-slate-100/80 text-slate-700 border-slate-200/80 hover:border-slate-300'
+                    }`}
                 >
                   {/* Active highlight glow border indicator */}
                   {isActive && (
@@ -148,54 +147,48 @@ export default function StickyHowItWorks() {
                   <div className="flex items-center justify-between gap-3 mb-2.5">
                     <div className="flex items-center gap-2.5">
                       <div
-                        className={`w-8 h-8 rounded-xl flex items-center justify-center font-mono font-bold text-xs transition-colors ${
-                          isActive
-                            ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40'
-                            : 'bg-white text-slate-500 border border-slate-200'
-                        }`}
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center font-mono font-bold text-xs transition-colors ${isActive
+                          ? 'bg-teal-500/20 text-teal-300 border border-teal-500/40'
+                          : 'bg-white text-slate-500 border border-slate-200'
+                          }`}
                       >
                         {stepItem.step}
                       </div>
                       <span
-                        className={`text-xs font-semibold uppercase tracking-wider ${
-                          isActive ? 'text-teal-300' : 'text-slate-500'
-                        }`}
+                        className={`text-xs font-semibold uppercase tracking-wider ${isActive ? 'text-teal-300' : 'text-slate-500'
+                          }`}
                       >
                         {stepItem.badge}
                       </span>
                     </div>
 
                     <span
-                      className={`text-[11px] font-mono px-2 py-0.5 rounded-md ${
-                        isActive
-                          ? 'bg-slate-800 text-slate-300 border border-slate-700'
-                          : 'bg-white text-slate-600 border border-slate-200'
-                      }`}
+                      className={`text-[11px] font-mono px-2 py-0.5 rounded-md ${isActive
+                        ? 'bg-slate-800 text-slate-300 border border-slate-700'
+                        : 'bg-white text-slate-600 border border-slate-200'
+                        }`}
                     >
                       {stepItem.stats}
                     </span>
                   </div>
 
                   <h3
-                    className={`font-heading font-bold text-lg mb-1.5 transition-colors ${
-                      isActive ? 'text-white' : 'text-slate-900'
-                    }`}
+                    className={`font-heading font-bold text-lg mb-1.5 transition-colors ${isActive ? 'text-white' : 'text-slate-900'
+                      }`}
                   >
                     {stepItem.title}
                   </h3>
 
                   <p
-                    className={`text-xs leading-relaxed transition-colors ${
-                      isActive ? 'text-slate-300' : 'text-slate-500'
-                    }`}
+                    className={`text-xs leading-relaxed transition-colors ${isActive ? 'text-slate-300' : 'text-slate-500'
+                      }`}
                   >
                     {stepItem.desc}
                   </p>
 
                   <div
-                    className={`mt-4 flex items-center gap-1.5 text-xs font-semibold ${
-                      isActive ? 'text-teal-300' : 'text-teal-700'
-                    }`}
+                    className={`mt-4 flex items-center gap-1.5 text-xs font-semibold ${isActive ? 'text-teal-300' : 'text-teal-700'
+                      }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     <span>{stepItem.highlight}</span>
@@ -208,7 +201,7 @@ export default function StickyHowItWorks() {
           {/* Right Column: Sticky Preview Device synced to active step */}
           <div className="md:col-span-7 sticky top-24">
             <div className="relative rounded-2xl bg-gradient-to-b from-slate-900 via-slate-950 to-[#07111F] border border-slate-700/80 shadow-2xl p-6 sm:p-8 min-h-[460px] flex flex-col justify-between overflow-hidden">
-              
+
               {/* Glass subtle grid texture */}
               <div
                 className="absolute inset-0 opacity-[0.08] pointer-events-none"
@@ -226,8 +219,8 @@ export default function StickyHowItWorks() {
                     activeStep === 0
                       ? 'radial-gradient(circle, rgba(56,189,248,0.2) 0%, transparent 70%)'
                       : activeStep === 1
-                      ? 'radial-gradient(circle, rgba(45,212,191,0.2) 0%, transparent 70%)'
-                      : 'radial-gradient(circle, rgba(129,140,248,0.2) 0%, transparent 70%)',
+                        ? 'radial-gradient(circle, rgba(45,212,191,0.2) 0%, transparent 70%)'
+                        : 'radial-gradient(circle, rgba(129,140,248,0.2) 0%, transparent 70%)',
                 }}
               />
 
@@ -250,7 +243,7 @@ export default function StickyHowItWorks() {
 
               {/* Dynamic Center Canvas (Renders 1 of 3 Interactive Story Scenes) */}
               <div className="relative z-10 flex-1 flex items-center justify-center py-4">
-                
+
                 {/* ───────────────────────────────────────────────────────── */}
                 {/* STAGE 1: QR ANCHOR SCANNER SIMULATION                     */}
                 {/* ───────────────────────────────────────────────────────── */}
@@ -281,7 +274,7 @@ export default function StickyHowItWorks() {
                         <span className="text-emerald-400 font-bold font-mono">100% VERIFIED</span>
                       </div>
                       <div className="text-slate-200 text-xs font-semibold">
-                        Jaipur Institute of Technology — Main Porch
+                        Jawaharlal Institute of Technology — Main Porch
                       </div>
                       <div className="text-[10px] text-slate-500 font-mono mt-0.5">
                         Corridor Coordinates: (462, 336) · Ground Floor
