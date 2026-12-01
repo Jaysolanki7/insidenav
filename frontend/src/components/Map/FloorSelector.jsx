@@ -2,7 +2,7 @@ import React from 'react';
 import { Layers } from 'lucide-react';
 import { useNavigation } from '../../context/NavigationContext';
 
-export default function FloorSelector({ availableFloors = [0] }) {
+export default function FloorSelector() {
   const { currentFloor, setCurrentFloor } = useNavigation();
 
   return (
@@ -16,52 +16,52 @@ export default function FloorSelector({ availableFloors = [0] }) {
         <span>FLOOR</span>
       </div>
 
-      {/* Ground Floor (Active Verified Drawing JIT/P/2) */}
+      {/* Ground Floor (Live) */}
       <button
         type="button"
         onClick={() => setCurrentFloor(0)}
-        title="J.I.T. Ground Floor (Active Verified Plan)"
+        title="J.I.T. Ground Floor (Live Map)"
         aria-pressed={currentFloor === 0}
-        className={`w-10 h-10 rounded-[10px] text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer chip ${
+        className={`w-12 h-11 rounded-[10px] text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer chip ${
           currentFloor === 0
             ? 'bg-[#147D55] text-white shadow-xs ring-2 ring-[#147D55]/30 chip-selected'
             : 'bg-[#F5F7F5] text-[#17251F] hover:bg-[#EAEFEA] border border-[#E4EAE5]'
         }`}
       >
         <span className="text-sm leading-none">G</span>
-        <span className="text-[9px] font-medium opacity-90 leading-none mt-0.5">Floor</span>
+        <span className="text-[9px] font-medium opacity-90 leading-none mt-0.5">Live</span>
       </button>
 
-      {/* First Floor (Active Verified Drawing JIT/P/3) */}
+      {/* First Floor (Upcoming) */}
       <button
         type="button"
         onClick={() => setCurrentFloor(1)}
-        title="J.I.T. First Floor (Active Verified Plan JIT/P/3)"
+        title="First Floor (Upcoming)"
         aria-pressed={currentFloor === 1}
-        className={`w-10 h-10 rounded-[10px] text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer chip ${
+        className={`w-12 h-11 rounded-[10px] text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer chip ${
           currentFloor === 1
-            ? 'bg-[#147D55] text-white shadow-xs ring-2 ring-[#147D55]/30 chip-selected'
-            : 'bg-[#F5F7F5] text-[#17251F] hover:bg-[#EAEFEA] border border-[#E4EAE5]'
+            ? 'bg-amber-600 text-white shadow-xs ring-2 ring-amber-500/30 chip-selected'
+            : 'bg-[#F5F7F5] text-[#68766F] hover:bg-amber-50 border border-[#E4EAE5]'
         }`}
       >
         <span className="text-sm leading-none">1</span>
-        <span className="text-[9px] font-medium opacity-90 leading-none mt-0.5">Floor</span>
+        <span className="text-[8px] font-semibold opacity-90 leading-none mt-0.5">Upcoming</span>
       </button>
 
-      {/* Second Floor (Active Verified Drawing JIT/P/4) */}
+      {/* Second Floor (Upcoming) */}
       <button
         type="button"
         onClick={() => setCurrentFloor(2)}
-        title="J.I.T. Second Floor (Active Verified Plan JIT/P/4)"
+        title="Second Floor (Upcoming)"
         aria-pressed={currentFloor === 2}
-        className={`w-10 h-10 rounded-[10px] text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer chip ${
+        className={`w-12 h-11 rounded-[10px] text-xs font-extrabold flex flex-col items-center justify-center cursor-pointer chip ${
           currentFloor === 2
-            ? 'bg-[#147D55] text-white shadow-xs ring-2 ring-[#147D55]/30 chip-selected'
-            : 'bg-[#F5F7F5] text-[#17251F] hover:bg-[#EAEFEA] border border-[#E4EAE5]'
+            ? 'bg-amber-600 text-white shadow-xs ring-2 ring-amber-500/30 chip-selected'
+            : 'bg-[#F5F7F5] text-[#68766F] hover:bg-amber-50 border border-[#E4EAE5]'
         }`}
       >
         <span className="text-sm leading-none">2</span>
-        <span className="text-[9px] font-medium opacity-90 leading-none mt-0.5">Floor</span>
+        <span className="text-[8px] font-semibold opacity-90 leading-none mt-0.5">Upcoming</span>
       </button>
     </div>
   );

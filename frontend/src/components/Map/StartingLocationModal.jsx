@@ -3,17 +3,14 @@ import {
   MapPin,
   Search,
   Check,
-  Building2,
-  Footprints,
   Sparkles,
   ArrowRight,
   Compass,
+  Navigation,
   X,
 } from 'lucide-react';
 import { useNavigation } from '../../context/NavigationContext';
-import { JIT_GROUND_FLOOR_ROOMS } from '../../data/jitGroundFloorData';
-import { JIT_FIRST_FLOOR_ROOMS } from '../../data/jitFirstFloorData';
-import { JIT_SECOND_FLOOR_ROOMS } from '../../data/jitSecondFloorData';
+import ModalPortal from '../common/ModalPortal';
 
 export default function StartingLocationModal({ isOpen, onClose }) {
   const {
@@ -22,155 +19,190 @@ export default function StartingLocationModal({ isOpen, onClose }) {
     startNode,
     setStartNode,
     destinationNode,
+    setSelectedRoom,
     computeRoute,
+    navigateTo,
+    allRooms,
+    floorMapData,
   } = useNavigation();
 
-  const [query, setQuery] = useState('');
-  const [selectedItem, setSelectedItem] = useState(null);
+  const [activeField, setActiveField] = useState('start'); // 'start' | 'dest'
+  const [startQuery, setStartQuery] = useState('');
+  const [destQuery, setDestQuery] = useState('');
+  const [selectedStart, setSelectedStart] = useState(null);
+  const [selectedDest, setSelectedDest] = useState(null);
   const inputRef = useRef(null);
 
-  // Focus input automatically on open
   useEffect(() => {
     if (isOpen) {
+      setActiveField('start');
+      setStartQuery('');
+      setDestQuery('');
+      setSelectedStart(startNode || null);
+      setSelectedDest(destinationNode || null);
       setTimeout(() => {
         inputRef.current?.focus();
       }, 100);
     }
-  }, [isOpen]);
+  }, [isOpen, startNode, destinationNode]);
 
-  // Combine rooms based on current floor priority
-  const allRooms = useMemo(() => {
-    const gf = JIT_GROUND_FLOOR_ROOMS.map((r) => ({ ...r, floor: 0 }));
-    const ff = JIT_FIRST_FLOOR_ROOMS.map((r) => ({ ...r, floor: 1 }));
-    const sf = JIT_SECOND_FLOOR_ROOMS.map((r) => ({ ...r, floor: 2 }));
-    return [...gf, ...ff, ...sf];
-  }, []);
+  useEffect(() => {
+    if (isOpen) {
+      setTimeout(() => {
+        inputRef.current?.focus();
+      }, 60);
+    }
+  }, [activeField, isOpen]);
 
-  // Quick preset starting spots
-  const presets = useMemo(() => [
-    {
+  const presets = useMemo(() => {
+    const nodes = floorMapData?.nodes || [];
+    const findNode = (id, fallback) => nodes.find((n) => n.id === id) || fallback;
+
+    const mainEntrance = findNode('NODE_MAIN_ENTRANCE', {
       id: 'NODE_MAIN_ENTRANCE',
       name: 'Main Entrance Porch',
-      label: 'Main Entrance (Campus Drop-off)',
-      category: 'ENTRANCE',
-      floor: 0,
       x: 462,
       y: 336,
-      icon: '🏛️',
-    },
-    {
+      floor: 0,
+    });
+    const rotunda = findNode('ROTUNDA', {
       id: 'ROTUNDA',
       name: 'Enatrium / Rotunda',
-      label: 'Central Enatrium (Rotunda)',
-      category: 'JUNCTION',
-      floor: 0,
       x: 460,
       y: 281,
-      icon: '🌀',
-    },
-    {
+      floor: 0,
+    });
+    const westStair = findNode('NODE_STAIR_B3_W', {
       id: 'NODE_STAIR_B3_W',
       name: 'West Staircase (UP/DN)',
-      label: 'West Staircase (Near Admin/Block 3)',
-      category: 'STAIRS',
-      floor: 0,
       x: 414,
       y: 270,
-      icon: '🪜',
-    },
-    {
+      floor: 0,
+    });
+    const eastStair = findNode('NODE_STAIR_B3_E', {
       id: 'NODE_STAIR_B3_E',
       name: 'East Staircase (UP/DN)',
-      label: 'East Staircase (Near Block 4/5)',
-      category: 'STAIRS',
-      floor: 0,
       x: 521,
       y: 270,
-      icon: '🪜',
-    },
-  ], []);
+      floor: 0,
+    });
 
-  // Search filter
+    return [
+      { ...mainEntrance, label: 'Main Entrance (Campus Drop-off)', category: 'ENTRANCE', icon: '🏛️' },
+      { ...rotunda, label: 'Central Enatrium (Rotunda)', category: 'JUNCTION', icon: '🌀' },
+      { ...westStair, label: 'West Staircase (Near Admin/Block 3)', category: 'STAIRS', icon: '🪜' },
+      { ...eastStair, label: 'East Staircase (Near Block 4/5)', category: 'STAIRS', icon: '🪜' },
+    ];
+  }, [floorMapData]);
+
+  const activeQuery = activeField === 'start' ? startQuery : destQuery;
+
   const filteredRooms = useMemo(() => {
-    const cleanQ = query.trim().toLowerCase();
+    const cleanQ = activeQuery.trim().toLowerCase();
+    const groundRooms = allRooms.filter((r) => (r.floor ?? 0) === 0);
     if (!cleanQ) {
-      // Default suggestions: show popular Ground Floor rooms
-      return allRooms
-        .filter((r) => r.floor === currentFloor && (r.priority >= 2 || r.number))
-        .slice(0, 8);
+      return groundRooms
+        .filter((r) => r.priority >= 2 || r.number || r.room_number)
+        .slice(0, 10);
     }
 
-    return allRooms
+    return groundRooms
       .filter((room) => {
         const name = (room.name || '').toLowerCase();
         const label = (room.label || '').toLowerCase();
         const num = (room.number || room.room_number || '').toString().toLowerCase();
         const block = (room.block || '').toLowerCase();
         const cat = (room.category || '').toLowerCase();
+        const dept = (room.department || '').toLowerCase();
         return (
           num.includes(cleanQ) ||
           name.includes(cleanQ) ||
           label.includes(cleanQ) ||
           block.includes(cleanQ) ||
-          cat.includes(cleanQ)
+          cat.includes(cleanQ) ||
+          dept.includes(cleanQ)
         );
       })
-      .slice(0, 10);
-  }, [allRooms, query, currentFloor]);
+      .slice(0, 12);
+  }, [allRooms, activeQuery]);
 
   if (!isOpen) return null;
 
-  const handleApplyStart = (item) => {
-    if (!item) return;
-
+  const normalizeStartNode = (item) => {
     const targetFloor = item.floor ?? currentFloor;
-    if (targetFloor !== currentFloor) {
-      setCurrentFloor(targetFloor);
-    }
-
-    const startId = item.doorNode || item.on || item.id;
-    const newStartNode = {
+    const startId = item.doorNode || item.node_id || item.id;
+    return {
       id: startId,
       name: item.name || item.label || `Room ${item.number || item.id}`,
       x: item.x,
       y: item.y,
       floor: targetFloor,
-      roomId: item.id || null,
+      roomId: item.roomId || item.id || null,
       isQR: false,
     };
+  };
 
-    setStartNode(newStartNode);
-
-    // If destination already chosen, recalculate route starting from this location
-    if (destinationNode) {
-      computeRoute(startId, destinationNode.id, targetFloor);
+  const applyStartOnly = (item) => {
+    if (!item) return;
+    const nextStart = normalizeStartNode(item);
+    if (nextStart.floor !== currentFloor) {
+      setCurrentFloor(nextStart.floor);
     }
-
+    setStartNode(nextStart);
+    if (destinationNode) {
+      computeRoute(nextStart.id, destinationNode.id, nextStart.floor);
+    }
     onClose();
   };
 
+  const applyStartAndDestination = async (startItem, destItem) => {
+    const startObj = normalizeStartNode(startItem || presets[0]);
+    if (startObj.floor !== currentFloor) {
+      setCurrentFloor(startObj.floor);
+    }
+    setStartNode(startObj);
+
+    if (destItem) {
+      setSelectedRoom(destItem);
+      await navigateTo(destItem, null, startObj);
+    } else if (destinationNode) {
+      await computeRoute(startObj.id, destinationNode.id, startObj.floor);
+    }
+    onClose();
+  };
+
+  const handlePickItem = (item) => {
+    if (activeField === 'start') {
+      const normalized = normalizeStartNode(item);
+      setSelectedStart(normalized);
+      setActiveField('dest');
+    } else {
+      setSelectedDest(item);
+      applyStartAndDestination(selectedStart || startNode || presets[0], item);
+    }
+  };
+
   const handleSkip = () => {
-    // Default to Main Entrance on Ground Floor
-    handleApplyStart(presets[0]);
+    applyStartOnly(presets[0]);
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-fade-in"
-      onClick={handleSkip}
-    >
+    <ModalPortal>
       <div
-        className="bg-white border border-[#C7E3D4] rounded-[24px] shadow-[0_20px_60px_-15px_rgba(16,59,46,0.25)] w-full max-w-lg overflow-hidden flex flex-col max-h-[90vh] animate-scale-reveal"
-        onClick={(e) => e.stopPropagation()}
+        className="fixed inset-0 z-50 flex items-start justify-center p-4 pt-8 sm:pt-14 overflow-y-auto bg-black/50 backdrop-blur-xs animate-fade-in"
+        onClick={onClose}
+      >
+        <div
+          className="bg-white border border-[#C7E3D4] rounded-[24px] shadow-[0_20px_60px_-15px_rgba(16,59,46,0.25)] w-full max-w-lg overflow-hidden flex flex-col max-h-[calc(100dvh-4rem)] animate-scale-reveal"
+          onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-labelledby="start-location-title"
       >
-        {/* Modal Header */}
         <div className="bg-gradient-to-r from-[#147D55] to-[#105C3F] text-white p-5 relative">
           <button
             type="button"
-            onClick={handleSkip}
+            onClick={onClose}
             className="absolute top-4 right-4 p-1.5 rounded-full text-white/80 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
             aria-label="Close modal"
           >
@@ -179,48 +211,89 @@ export default function StartingLocationModal({ isOpen, onClose }) {
 
           <div className="flex items-center gap-2.5 text-xs font-semibold text-[#A3E5C7] mb-1.5">
             <Compass className="w-4 h-4 animate-spin-slow" />
-            <span>STARTING POINT SETUP</span>
+            <span>ROUTE SETUP — START &amp; DESTINATION</span>
           </div>
 
           <h2 id="start-location-title" className="text-xl font-bold tracking-tight">
-            Where are you standing right now?
+            {activeField === 'start'
+              ? 'Where are you standing right now?'
+              : 'Where do you want to go?'}
           </h2>
           <p className="text-sm text-[#E8F3ED] mt-1 leading-snug">
-            Enter the room number or landmark you are in front of to get exact step-by-step directions.
+            {activeField === 'start'
+              ? 'Step 1: Choose the room or landmark you are standing near.'
+              : 'Step 2: Choose your destination room to trace the shortest corridor route.'}
           </p>
+
+          {/* Interactive 2-step From / To pills */}
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setActiveField('start')}
+              className={`text-left px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+                activeField === 'start'
+                  ? 'bg-white text-[#17251F] border-white shadow-sm'
+                  : 'bg-white/12 text-white border-white/25 hover:bg-white/20'
+              }`}
+            >
+              <div className={`text-[10px] font-bold uppercase tracking-wider ${activeField === 'start' ? 'text-[#147D55]' : 'text-[#A3E5C7]'}`}>
+                1. Standing At
+              </div>
+              <div className="text-xs font-bold truncate mt-0.5">
+                {selectedStart?.name || 'Select starting spot'}
+              </div>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setActiveField('dest')}
+              className={`text-left px-3 py-2 rounded-xl border transition-all cursor-pointer ${
+                activeField === 'dest'
+                  ? 'bg-white text-[#17251F] border-white shadow-sm'
+                  : 'bg-white/12 text-white border-white/25 hover:bg-white/20'
+              }`}
+            >
+              <div className={`text-[10px] font-bold uppercase tracking-wider ${activeField === 'dest' ? 'text-[#147D55]' : 'text-[#A3E5C7]'}`}>
+                2. Destination
+              </div>
+              <div className="text-xs font-bold truncate mt-0.5">
+                {selectedDest?.name || 'Choose destination...'}
+              </div>
+            </button>
+          </div>
         </div>
 
-        {/* Search Input Bar */}
         <div className="p-4 border-b border-[#E4EAE5] bg-[#F8FAF9]">
           <div className="relative flex items-center">
             <Search className="w-4 h-4 text-[#68766F] absolute left-3.5 pointer-events-none" />
             <input
               ref={inputRef}
               type="text"
-              value={query}
+              value={activeQuery}
               onChange={(e) => {
-                setQuery(e.target.value);
-                setSelectedItem(null);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  if (selectedItem) {
-                    handleApplyStart(selectedItem);
-                  } else if (filteredRooms.length > 0) {
-                    handleApplyStart(filteredRooms[0]);
-                  }
+                if (activeField === 'start') {
+                  setStartQuery(e.target.value);
+                } else {
+                  setDestQuery(e.target.value);
                 }
               }}
-              placeholder="e.g. 102, UG LAB-5, Chemistry Lab, CR-4..."
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && filteredRooms.length > 0) {
+                  handlePickItem(filteredRooms[0]);
+                }
+              }}
+              placeholder={
+                activeField === 'start'
+                  ? 'Search standing spot (e.g. Main Entrance, 102, UG LAB-5)...'
+                  : 'Search destination (e.g. HOD Civil, 110, SBI Bank, Principal)...'
+              }
               className="w-full pl-10 pr-4 py-2.5 bg-white border border-[#C7E3D4] focus:border-[#147D55] rounded-[12px] text-sm text-[#17251F] placeholder-[#8A9790] shadow-2xs outline-none transition-all"
             />
           </div>
         </div>
 
-        {/* Modal Body */}
-        <div className="p-4 overflow-y-auto flex-1 space-y-4 max-h-[340px]">
-          {/* Quick Presets */}
-          {!query && (
+        <div className="p-4 overflow-y-auto flex-1 space-y-4 max-h-[320px]">
+          {activeField === 'start' && !activeQuery && (
             <div>
               <div className="text-[11px] font-bold uppercase tracking-wider text-[#68766F] mb-2 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-[#147D55]" />
@@ -231,8 +304,12 @@ export default function StartingLocationModal({ isOpen, onClose }) {
                   <button
                     key={preset.id}
                     type="button"
-                    onClick={() => handleApplyStart(preset)}
-                    className="flex items-center gap-2.5 p-2.5 rounded-[12px] border border-[#E4EAE5] bg-white hover:bg-[#E8F3ED] hover:border-[#147D55] text-left transition-all group cursor-pointer"
+                    onClick={() => handlePickItem(preset)}
+                    className={`flex items-center gap-2.5 p-2.5 rounded-[12px] border text-left transition-all group cursor-pointer ${
+                      selectedStart?.id === preset.id
+                        ? 'border-[#147D55] bg-[#E8F3ED]'
+                        : 'border-[#E4EAE5] bg-white hover:bg-[#E8F3ED] hover:border-[#147D55]'
+                    }`}
                   >
                     <span className="text-xl shrink-0">{preset.icon}</span>
                     <div className="min-w-0">
@@ -240,7 +317,7 @@ export default function StartingLocationModal({ isOpen, onClose }) {
                         {preset.name}
                       </div>
                       <div className="text-[10px] text-[#68766F] truncate">
-                        {preset.floor === 0 ? 'Ground Floor' : `Floor ${preset.floor}`}
+                        Ground Floor
                       </div>
                     </div>
                   </button>
@@ -249,41 +326,43 @@ export default function StartingLocationModal({ isOpen, onClose }) {
             </div>
           )}
 
-          {/* Rooms List */}
           <div>
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#68766F] mb-2 flex items-center justify-between">
               <span className="flex items-center gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-[#147D55]" />
-                <span>{query ? `Matching Locations (${filteredRooms.length})` : 'Popular Rooms'}</span>
+                <span>
+                  {activeQuery
+                    ? `Matching Locations (${filteredRooms.length})`
+                    : activeField === 'start'
+                    ? 'Or Pick a Room You Are Near'
+                    : 'Choose Your Destination Room'}
+                </span>
               </span>
-              {currentFloor === 0 && <span className="text-[10px] text-[#147D55] font-semibold">Ground Floor</span>}
+              <span className="text-[10px] text-[#147D55] font-semibold">Ground Floor</span>
             </div>
 
             {filteredRooms.length === 0 ? (
               <div className="py-6 text-center text-xs text-[#68766F]">
-                No matching room or landmark found for "{query}".
+                No matching room or landmark found for "{activeQuery}".
                 <div className="mt-2 text-[#147D55] font-semibold">
-                  Try searching by room number (e.g. 102, 115) or name (e.g. Lab, CR-4).
+                  Try searching by room number (e.g. 102, 110, 115) or name (e.g. HOD Civil, Lab).
                 </div>
               </div>
             ) : (
               <div className="space-y-1.5">
                 {filteredRooms.map((room) => {
-                  const isCurrent = startNode?.roomId === room.id || startNode?.id === room.doorNode;
-                  const isSelected = selectedItem?.id === room.id;
+                  const isSelected =
+                    activeField === 'start'
+                      ? selectedStart?.roomId === room.id || selectedStart?.id === room.doorNode
+                      : selectedDest?.id === room.id || selectedDest?.roomId === room.id;
                   return (
                     <button
                       key={`${room.floor}-${room.id}`}
                       type="button"
-                      onClick={() => {
-                        setSelectedItem(room);
-                        handleApplyStart(room);
-                      }}
+                      onClick={() => handlePickItem(room)}
                       className={`w-full flex items-center justify-between p-2.5 rounded-[12px] border text-left transition-all cursor-pointer ${
                         isSelected
                           ? 'border-[#147D55] bg-[#E8F3ED] text-[#147D55]'
-                          : isCurrent
-                          ? 'border-[#C7E3D4] bg-[#F0F7F3] text-[#17251F]'
                           : 'border-[#E4EAE5] bg-white hover:bg-[#F5F7F5] text-[#17251F]'
                       }`}
                     >
@@ -298,14 +377,14 @@ export default function StartingLocationModal({ isOpen, onClose }) {
                           <div className="text-[10px] text-[#68766F] flex items-center gap-2 truncate">
                             {room.block && <span>{room.block}</span>}
                             <span>•</span>
-                            <span>{room.floor === 0 ? 'Ground Floor' : `Floor ${room.floor}`}</span>
+                            <span>Ground Floor</span>
                             {room.category && <span>• {room.category}</span>}
                           </div>
                         </div>
                       </div>
 
                       <div className="shrink-0 flex items-center gap-1 text-xs font-semibold text-[#147D55]">
-                        <span>Select</span>
+                        <span>{activeField === 'start' ? 'Next' : 'Go'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </div>
                     </button>
@@ -316,28 +395,41 @@ export default function StartingLocationModal({ isOpen, onClose }) {
           </div>
         </div>
 
-        {/* Modal Footer */}
-        <div className="p-3.5 border-t border-[#E4EAE5] bg-white flex items-center justify-between gap-3">
+        <div className="p-3.5 border-t border-[#E4EAE5] bg-white flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={handleSkip}
             className="text-xs font-medium text-[#68766F] hover:text-[#17251F] px-3 py-2 rounded-[8px] hover:bg-[#F5F7F5] transition-colors cursor-pointer"
           >
-            Skip (Use Main Entrance)
+            Skip (Main Entrance)
           </button>
 
-          {selectedItem && (
-            <button
-              type="button"
-              onClick={() => handleApplyStart(selectedItem)}
-              className="text-xs font-bold bg-[#147D55] hover:bg-[#105C3F] text-white px-4 py-2 rounded-[10px] flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
-            >
-              <span>Confirm Location</span>
-              <Check className="w-3.5 h-3.5" />
-            </button>
-          )}
+          <div className="flex items-center gap-2">
+            {selectedStart && (
+              <button
+                type="button"
+                onClick={() => applyStartOnly(selectedStart)}
+                className="text-xs font-semibold text-[#147D55] bg-[#E8F3ED] hover:bg-[#D8ECDF] px-3 py-2 rounded-[10px] transition-all cursor-pointer"
+              >
+                Set Start Only
+              </button>
+            )}
+
+            {selectedStart && selectedDest && (
+              <button
+                type="button"
+                onClick={() => applyStartAndDestination(selectedStart, selectedDest)}
+                className="text-xs font-bold bg-[#147D55] hover:bg-[#105C3F] text-white px-4 py-2 rounded-[10px] flex items-center gap-1.5 shadow-xs transition-all cursor-pointer"
+              >
+                <Navigation className="w-3.5 h-3.5" />
+                <span>Show Route</span>
+                <Check className="w-3.5 h-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

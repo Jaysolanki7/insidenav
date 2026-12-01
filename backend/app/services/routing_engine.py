@@ -1,214 +1,237 @@
 import heapq
 import math
-from typing import List, Dict, Any, Optional, Tuple
-from app.db.supabase_client import db_client
+from typing import Any, Dict, List, Optional, Tuple
+from app.services.building_service import query_edges, query_nodes, query_rooms
+
 
 class IndoorGraphRouter:
-    def __init__(self):
-        self.nodes: Dict[str, Dict[str, Any]] = {}
-        self.adjacency: Dict[str, List[Tuple[str, float]]] = {}
-        self._build_building_graph()
+    """In-memory indoor navigation graph with Dijkstra shortest-path routing."""
 
-    def reload_graph(self):
-        """Reload nodes and edges dynamically from database source of truth"""
-        self._build_building_graph()
+    def build_graph(self, floor_number: Optional[int] = None) -> Tuple[
+        Dict[str, Dict[str, Any]],
+        Dict[str, List[Dict[str, Any]]],
+        List[Dict[str, Any]],
+    ]:
+        nodes = query_nodes(floor_number=floor_number)
+        edges = query_edges(floor_number=floor_number)
+        rooms = query_rooms(floor=floor_number)
 
-    def _build_building_graph(self):
-        """Build the graph representation dynamically from Supabase database tables"""
-        self.nodes.clear()
-        self.adjacency.clear()
+        # Fallback to full building graph if floor-filtered set yields empty
+        if floor_number is not None and not nodes:
+            nodes = query_nodes()
+            edges = query_edges()
+            rooms = query_rooms()
 
-        # 1. Fetch all navigation nodes from DB
-        db_nodes = db_client.get_nodes()
-        for node in db_nodes:
-            n_id = node["id"]
-            self.nodes[n_id] = {
-                "id": n_id,
-                "node_code": node.get("node_code"),
+        node_map: Dict[str, Dict[str, Any]] = {}
+        adj: Dict[str, List[Dict[str, Any]]] = {}
+
+        for n in nodes:
+            nid = str(n["id"])
+            node_map[nid] = n
+            adj[nid] = []
+
+        for e in edges:
+            u = str(e["from_node_id"])
+            v = str(e["to_node_id"])
+            if u not in node_map or v not in node_map:
+                continue
+
+            weight = float(e.get("distance_meters") or 0)
+            if weight <= 0:
+                dx = node_map[v]["x"] - node_map[u]["x"]
+                dy = node_map[v]["y"] - node_map[u]["y"]
+                weight = max(1.0, round(math.hypot(dx, dy) * 0.15, 2))
+
+            accessible = bool(e.get("wheelchair_accessible", True))
+            adj[u].append({"to": v, "weight": weight, "accessible": accessible})
+            adj[v].append({"to": u, "weight": weight, "accessible": accessible})
+
+        return node_map, adj, rooms
+
+    @staticmethod
+    def resolve_node_id(
+        identifier: str,
+        node_map: Dict[str, Dict[str, Any]],
+        rooms: List[Dict[str, Any]],
+    ) -> Optional[str]:
+        if not identifier:
+            return None
+
+        ident = str(identifier).strip()
+        if ident in node_map:
+            return ident
+
+        lower_ident = ident.lower()
+
+        # Match node_code or name directly
+        for nid, node in node_map.items():
+            if str(node.get("node_code") or "").lower() == lower_ident:
+                return nid
+            if str(node.get("name") or "").lower() == lower_ident:
+                return nid
+
+        # Match room id, room_number, doorNode, or name -> room.node_id
+        for r in rooms:
+            if (
+                str(r.get("id") or "").lower() == lower_ident
+                or str(r.get("room_number") or "").lower() == lower_ident
+                or str(r.get("doorNode") or "").lower() == lower_ident
+                or str(r.get("name") or "").lower() == lower_ident
+            ):
+                r_node_id = str(r.get("node_id") or "")
+                if r_node_id in node_map:
+                    return r_node_id
+                # Try matching doorNode as node_code
+                door_code = str(r.get("doorNode") or "").lower()
+                for nid, node in node_map.items():
+                    if str(node.get("node_code") or "").lower() == door_code:
+                        return nid
+
+        return None
+
+    @staticmethod
+    def _build_instructions(path_nodes: List[Dict[str, Any]], total_distance: float) -> Tuple[List[str], int]:
+        if len(path_nodes) <= 1:
+            name = path_nodes[0]["name"] if path_nodes else "destination"
+            return [f"You are already at {name}."], 0
+
+        instructions: List[str] = []
+        floor_changes = 0
+        start_name = path_nodes[0]["name"]
+        instructions.append(f"Start at {start_name} (Floor {path_nodes[0]['floor']}).")
+
+        for i in range(1, len(path_nodes)):
+            prev_n = path_nodes[i - 1]
+            curr_n = path_nodes[i]
+            if curr_n["floor"] != prev_n["floor"]:
+                floor_changes += 1
+                direction = "up" if curr_n["floor"] > prev_n["floor"] else "down"
+                instructions.append(
+                    f"Go {direction} via {curr_n['name']} to Floor {curr_n['floor']}."
+                )
+            elif i < len(path_nodes) - 1:
+                next_n = path_nodes[i + 1]
+                v1x = curr_n["x"] - prev_n["x"]
+                v1y = curr_n["y"] - prev_n["y"]
+                v2x = next_n["x"] - curr_n["x"]
+                v2y = next_n["y"] - curr_n["y"]
+                cross = v1x * v2y - v1y * v2x
+                dot = v1x * v2x + v1y * v2y
+                if abs(cross) > 400 or dot < 0:
+                    turn = "right" if cross > 0 else "left"
+                    label = curr_n.get("name") or "corridor junction"
+                    instructions.append(f"Turn {turn} near {label}.")
+
+        end_node = path_nodes[-1]
+        instructions.append(
+            f"Arrive at {end_node['name']} (Total distance: {round(total_distance, 1)}m)."
+        )
+        return instructions, floor_changes
+
+    def find_shortest_path(
+        self,
+        from_identifier: str,
+        to_identifier: str,
+        accessible_only: bool = False,
+        floor_number: Optional[int] = None,
+    ) -> Optional[Dict[str, Any]]:
+        node_map, adj, rooms = self.build_graph(floor_number)
+
+        start_id = self.resolve_node_id(from_identifier, node_map, rooms)
+        end_id = self.resolve_node_id(to_identifier, node_map, rooms)
+        if not start_id or not end_id:
+            return None
+
+        if start_id == end_id:
+            node = node_map[start_id]
+            point = {
+                "id": node["id"],
                 "name": node["name"],
                 "x": node["x"],
                 "y": node["y"],
                 "floor": node["floor"],
-                "type": node["node_type"]
+                "type": node.get("node_type") or "waypoint",
             }
-            self.adjacency[n_id] = []
+            return {
+                "from_node": start_id,
+                "to_node": end_id,
+                "start_name": node["name"],
+                "destination_name": node["name"],
+                "destination_floor": node["floor"],
+                "distance_meters": 0.0,
+                "estimated_seconds": 0,
+                "floor_changes": 0,
+                "accessible_only": accessible_only,
+                "instructions": [f"You are already at {node['name']}."],
+                "path": [point],
+            }
 
-        # 2. Also register rooms as searchable nodes if not already present
-        db_rooms = db_client.get_rooms()
-        for room in db_rooms:
-            r_id = room["id"]
-            node_id = room.get("node_id") or r_id
-            if node_id not in self.nodes:
-                self.nodes[node_id] = {
-                    "id": node_id,
-                    "room_id": r_id,
-                    "node_code": room["room_number"],
-                    "name": room["name"],
-                    "x": room["x"],
-                    "y": room["y"],
-                    "floor": room["floor"],
-                    "type": room["category"]
-                }
-                self.adjacency[node_id] = []
-            else:
-                # Store room reference
-                self.nodes[node_id]["room_id"] = r_id
-                self.nodes[node_id]["room_number"] = room["room_number"]
-
-        # Also mapping by node_code or room_number alias
-        for n_id, n_data in list(self.nodes.items()):
-            code = n_data.get("node_code")
-            if code and code not in self.nodes:
-                self.nodes[code] = n_data
-                self.adjacency[code] = []
-
-        def add_edge(id1: str, id2: str, dist: Optional[float] = None):
-            if id1 in self.nodes and id2 in self.nodes:
-                n1, n2 = self.nodes[id1], self.nodes[id2]
-                real_id1, real_id2 = n1["id"], n2["id"]
-                if dist is None:
-                    dx = n1["x"] - n2["x"]
-                    dy = n1["y"] - n2["y"]
-                    dist = round(math.sqrt(dx * dx + dy * dy) * 0.1, 1)
-                
-                # Check for existing edge
-                if real_id1 in self.adjacency and real_id2 in self.adjacency:
-                    if not any(neighbor == real_id2 for neighbor, _ in self.adjacency[real_id1]):
-                        self.adjacency[real_id1].append((real_id2, dist))
-                    if not any(neighbor == real_id1 for neighbor, _ in self.adjacency[real_id2]):
-                        self.adjacency[real_id2].append((real_id1, dist))
-
-        # 3. Load DB edges
-        db_edges = db_client.get_edges()
-        for edge in db_edges:
-            add_edge(edge["from_node_id"], edge["to_node_id"], edge["distance_meters"])
-
-    def find_shortest_path(self, start_id: str, target_id: str, accessible_only: bool = False) -> Optional[Dict[str, Any]]:
-        """Dijkstra Algorithm with Wheelchair Accessibility Filter based on dynamic DB graph"""
-        # Always ensure graph is up to date with DB state
-        self._build_building_graph()
-
-        if not self.nodes:
-            self._build_building_graph()
-
-        if not self.nodes:
-            return None
-
-        # Find start node (exact id first, then a strict name/id match).
-        resolved_start = start_id
-        if resolved_start not in self.nodes:
-            resolved_start = next(
-                (
-                    n_id
-                    for n_id, n_data in self.nodes.items()
-                    if start_id.lower() == n_id.lower()
-                    or start_id.lower() in n_data["name"].lower()
-                ),
-                None,
-            )
-            if not resolved_start:
-                return None
-
-        # Find target node (exact id, then room number, then name).
-        resolved_target = target_id
-        if resolved_target not in self.nodes:
-            resolved_target = next(
-                (
-                    n_id
-                    for n_id, n_data in self.nodes.items()
-                    if target_id.lower() == n_id.lower()
-                    or (n_data.get("room_number") and target_id.lower() in n_data["room_number"].lower())
-                    or target_id.lower() in n_data["name"].lower()
-                ),
-                None,
-            )
-            if not resolved_target:
-                return None
-
-        pq = [(0.0, resolved_start, [resolved_start])]
-        distances = {node: float('inf') for node in self.nodes}
-        distances[resolved_start] = 0.0
+        dist: Dict[str, float] = {start_id: 0.0}
+        prev: Dict[str, str] = {}
+        heap: List[Tuple[float, str]] = [(0.0, start_id)]
         visited = set()
 
-        shortest_path_nodes = []
-        total_distance = 0.0
-
-        while pq:
-            current_dist, current_node, path = heapq.heappop(pq)
-
-            if current_node in visited:
+        while heap:
+            curr_dist, u = heapq.heappop(heap)
+            if u in visited:
                 continue
-            visited.add(current_node)
+            visited.add(u)
 
-            if current_node == resolved_target:
-                shortest_path_nodes = path
-                total_distance = current_dist
+            if u == end_id:
                 break
 
-            for neighbor, weight in self.adjacency.get(current_node, []):
-                if neighbor in visited:
+            for edge in adj.get(u, []):
+                if accessible_only and not edge["accessible"]:
                     continue
+                v = edge["to"]
+                if accessible_only and not node_map[v].get("is_accessible", True):
+                    continue
+                alt = curr_dist + edge["weight"]
+                if alt < dist.get(v, float("inf")):
+                    dist[v] = alt
+                    prev[v] = u
+                    heapq.heappush(heap, (alt, v))
 
-                # Wheelchair Filter: Skip stairwell nodes if accessible_only is requested
-                if accessible_only:
-                    neighbor_type = self.nodes[neighbor].get("type", "")
-                    if "stairs" in neighbor_type.lower() or "stairs" in neighbor.lower():
-                        continue
-
-                new_dist = current_dist + weight
-                if new_dist < distances[neighbor]:
-                    distances[neighbor] = new_dist
-                    heapq.heappush(pq, (new_dist, neighbor, path + [neighbor]))
-
-        if not shortest_path_nodes:
-            # No corridor path exists. Never invent one.
+        if end_id not in dist:
             return None
 
-        path_points = []
-        floor_changes = 0
-        current_floor = self.nodes[resolved_start]["floor"]
-        instructions = []
+        # Reconstruct path
+        path_ids: List[str] = []
+        cur: Optional[str] = end_id
+        while cur is not None:
+            path_ids.append(cur)
+            cur = prev.get(cur)
+        path_ids.reverse()
 
-        start_label = self.nodes[resolved_start]["name"]
-        if accessible_only:
-            start_label += " (Wheelchair Accessible Route)"
+        path_points = [
+            {
+                "id": node_map[nid]["id"],
+                "name": node_map[nid]["name"],
+                "x": node_map[nid]["x"],
+                "y": node_map[nid]["y"],
+                "floor": node_map[nid]["floor"],
+                "type": node_map[nid].get("node_type") or "waypoint",
+            }
+            for nid in path_ids
+        ]
 
-        instructions.append(f"Start at {start_label}")
-
-        for i, node_id in enumerate(shortest_path_nodes):
-            n_data = self.nodes[node_id]
-            path_points.append({
-                "id": n_data["id"],
-                "name": n_data["name"],
-                "x": n_data["x"],
-                "y": n_data["y"],
-                "floor": n_data["floor"],
-                "type": n_data["type"]
-            })
-
-            if n_data["floor"] != current_floor:
-                floor_changes += 1
-                trans_type = "Wheelchair Elevator / Ramp" if accessible_only or "lift" in n_data["type"] else "Staircase"
-                instructions.append(f"Take {trans_type} from Floor {current_floor} to Floor {n_data['floor']}")
-                current_floor = n_data["floor"]
-
-        dest_node = self.nodes[resolved_target]
-        instructions.append(f"Arrive at {dest_node['name']} (Floor {dest_node['floor']})")
-
-        estimated_seconds = int(total_distance / 1.2) if accessible_only else int(total_distance / 1.4)
+        total_dist = round(dist[end_id], 2)
+        instructions, floor_changes = self._build_instructions(path_points, total_dist)
+        estimated_seconds = max(5, round(total_dist / 1.2)) if total_dist > 0 else 0
 
         return {
-            "from_node": resolved_start,
-            "to_node": resolved_target,
-            "start_name": self.nodes[resolved_start]["name"],
-            "destination_name": dest_node["name"],
-            "destination_floor": dest_node["floor"],
-            "distance_meters": round(total_distance, 1),
-            "estimated_seconds": max(estimated_seconds, 10),
+            "from_node": start_id,
+            "to_node": end_id,
+            "start_name": node_map[start_id]["name"],
+            "destination_name": node_map[end_id]["name"],
+            "destination_floor": node_map[end_id]["floor"],
+            "distance_meters": total_dist,
+            "estimated_seconds": estimated_seconds,
             "floor_changes": floor_changes,
             "accessible_only": accessible_only,
             "instructions": instructions,
-            "path": path_points
+            "path": path_points,
         }
+
 
 router_engine = IndoorGraphRouter()

@@ -1,10 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  JIT_GROUND_FLOOR_ROOMS,
-  JIT_CORRIDORS,
-  searchJITRooms,
-} from '../../data/jitGroundFloorData';
-import { PLAN_BOUNDS } from '../../data/jitGroundFloorPlan';
+import { filterRoomsByQuery } from '../../utils/roomSearch';
 import {
   ZoomIn,
   ZoomOut,
@@ -50,8 +45,11 @@ function measureLabel(text, fontPx, fontWeight = 500) {
 }
 
 /** Label font grows gently with zoom, so the overview stays dense but legible. */
-function labelFontSize(zoomFactor) {
-  return Math.min(LABEL_FONT_MAX, Math.max(LABEL_FONT_MIN, 8 * Math.pow(zoomFactor, 0.42)));
+function labelFontSize(zoomFactor, isMobile = false) {
+  const minFont = isMobile ? 5.8 : LABEL_FONT_MIN;
+  const maxFont = isMobile ? 9.5 : LABEL_FONT_MAX;
+  const base = isMobile ? 6.2 : 8;
+  return Math.min(maxFont, Math.max(minFont, base * Math.pow(zoomFactor, 0.42)));
 }
 
 /** Split a label into at most `maxLines` balanced lines (word boundaries first). */
@@ -79,7 +77,7 @@ function splitLabel(label, maxLines) {
  * Rendered as an image in the same 842 x 595 PDF point space as the corridors,
  * rooms and routes, so nothing can drift out of alignment.
  */
-const PLAN_IMAGE = '/map/jit-ground-floor-plan.svg?v=5';
+const PLAN_IMAGE = '/map/jit-ground-floor-plan-v6.svg';
 
 /* ------------------------------------------------------------------ *
  * Building block positions — derived from the room data in each block.
@@ -98,7 +96,12 @@ const BLOCK_LABELS = [
   { id: 'BLOCK-5', label: 'BLOCK 5', x: 712, y: 310, color: '#DC2626' },
 ];
 
+const EMPTY_ROOMS = [];
+const EMPTY_CORRIDORS = [];
+const DEFAULT_PLAN_BOUNDS = { x: 4, y: 84, width: 833, height: 300 };
+
 export default function JITGroundFloorMap({
+  floorData,
   selectedRoom,
   onRoomSelect,
   startNode,
@@ -107,6 +110,9 @@ export default function JITGroundFloorMap({
   onNavigateHere,
   onFloorChange,
 }) {
+  const floorRooms = floorData?.rooms || EMPTY_ROOMS;
+  const floorCorridors = floorData?.corridors || EMPTY_CORRIDORS;
+  const planBounds = floorData?.plan_bounds || DEFAULT_PLAN_BOUNDS;
   const wrapRef = useRef(null);
   const camRef = useRef(null);
   const sizeRef = useRef({ w: 1200, h: 620 });
@@ -129,15 +135,15 @@ export default function JITGroundFloorMap({
     const padX = 44;
     const padY = 38;
     const scale = Math.min(
-      (w - padX * 2) / PLAN_BOUNDS.width,
-      (h - padY * 2) / (PLAN_BOUNDS.height * kyRatio)
+      (w - padX * 2) / planBounds.width,
+      (h - padY * 2) / (planBounds.height * kyRatio)
     );
     return {
-      cx: PLAN_BOUNDS.x + PLAN_BOUNDS.width / 2,
-      cy: PLAN_BOUNDS.y + PLAN_BOUNDS.height / 2,
+      cx: planBounds.x + planBounds.width / 2,
+      cy: planBounds.y + planBounds.height / 2,
       scale: Math.max(scale, MIN_SCALE),
     };
-  }, [kyRatio]);
+  }, [kyRatio, planBounds]);
 
   /* Keep refs in sync for pointer / wheel handlers. */
   useEffect(() => {
@@ -298,8 +304,8 @@ export default function JITGroundFloorMap({
 
   const searchResults = useMemo(() => {
     if (!query.trim()) return [];
-    return searchJITRooms(query).slice(0, 6);
-  }, [query]);
+    return filterRoomsByQuery(floorRooms, query).slice(0, 6);
+  }, [floorRooms, query]);
 
   const pickSearchResult = (room) => {
     setSearchOpen(false);
@@ -324,7 +330,7 @@ export default function JITGroundFloorMap({
 
   /* --------- Build room hit-regions from room x, y, w, h --------- */
   const roomHitRegions = useMemo(() => {
-    return JIT_GROUND_FLOOR_ROOMS
+    return floorRooms
       .filter((room) => room.w > 0 && room.h > 0)
       .map((room) => ({
         room,
@@ -333,7 +339,7 @@ export default function JITGroundFloorMap({
         rectW: room.w,
         rectH: room.h,
       }));
-  }, []);
+  }, [floorRooms]);
 
   /* ---------------- label layout (place every room, then declutter) ----------------
    * Optimization: Decouple spatial collision decluttering from screen translations (tx, ty).
@@ -346,7 +352,8 @@ export default function JITGroundFloorMap({
   const zoomBucket = Math.round(zoomFactor * 6) / 6;
 
   const relativeLabels = useMemo(() => {
-    const fontPx = labelFontSize(zoomBucket);
+    const isMobile = size.w < 640;
+    const fontPx = labelFontSize(zoomBucket, isMobile);
     const lineH = fontPx * 1.16;
     const padX = 3.5;
     const padY = 2.4;
@@ -398,7 +405,7 @@ export default function JITGroundFloorMap({
       (item.isDestination ? 100 : item.isSelected ? 90 : (item.room.priority || 1) * 10) +
       Math.min(6, (item.room.w * item.room.h) / 200);
 
-    const ordered = JIT_GROUND_FLOOR_ROOMS.map((room) => ({
+    const ordered = floorRooms.map((room) => ({
       room,
       isSelected: selectedRoom?.id === room.id,
       isDestination: destinationNode?.id === room.doorNode,
@@ -473,7 +480,7 @@ export default function JITGroundFloorMap({
       });
     }
     return placed;
-  }, [zoomBucket, selectedRoom?.id, destinationNode?.id, kyRatio, fitScale]);
+  }, [floorRooms, zoomBucket, selectedRoom?.id, destinationNode?.id, kyRatio, fitScale]);
 
   /* Map relative cached labels to screen viewport with fast linear offset */
   const labels = useMemo(() => {
@@ -503,11 +510,11 @@ export default function JITGroundFloorMap({
       const hasDisplacement = Math.abs(item.relOffsetX) > 2 || Math.abs(item.relOffsetY) > 2;
       const leader = hasDisplacement
         ? {
-            x1: anchorX,
-            y1: anchorY,
-            x2: clamp(anchorX, boxLeft + 3, boxLeft + item.boxW - 3),
-            y2: clamp(anchorY, boxTop + 3, boxTop + item.boxH - 3),
-          }
+          x1: anchorX,
+          y1: anchorY,
+          x2: clamp(anchorX, boxLeft + 3, boxLeft + item.boxW - 3),
+          y2: clamp(anchorY, boxTop + 3, boxTop + item.boxH - 3),
+        }
         : null;
 
       result.push({
@@ -537,7 +544,8 @@ export default function JITGroundFloorMap({
         viewBox={`0 0 ${size.w} ${size.h}`}
         role="img"
         aria-label="Interactive ground floor plan of the JIT College Building"
-        className={dragging ? 'cursor-grabbing select-none' : 'cursor-grab select-none'}
+        className={dragging ? 'cursor-grabbing select-none touch-none' : 'cursor-grab select-none touch-none'}
+        style={{ touchAction: 'none' }}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
@@ -569,7 +577,7 @@ export default function JITGroundFloorMap({
           {/* === CORRIDOR LAYER: fills stay inside corridor boundaries === */}
           <g clipPath="url(#corridorClip)">
             {/* Base corridor fill — sky blue, width matches corridor data exactly */}
-            {JIT_CORRIDORS.map((run) => (
+            {floorCorridors.filter((run) => Array.isArray(run?.points)).map((run) => (
               <path
                 key={`corridor-bg-${run.id}`}
                 d={run.points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ')}
@@ -582,7 +590,7 @@ export default function JITGroundFloorMap({
               />
             ))}
             {/* Subtle centreline for depth */}
-            {JIT_CORRIDORS.map((run) => (
+            {floorCorridors.filter((run) => Array.isArray(run?.points)).map((run) => (
               <path
                 key={`corridor-center-${run.id}`}
                 d={run.points.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x} ${y}`).join(' ')}
@@ -709,7 +717,10 @@ export default function JITGroundFloorMap({
           {/* ===== BLOCK LABELS — fixed positions anchored to room cluster centroids ===== */}
           <g clipPath="url(#planClip)" style={{ pointerEvents: 'none' }}>
             {BLOCK_LABELS.map((block) => {
-              const scaledFont = Math.max(4.5, Math.min(8, 6.5 / Math.max(kx, 0.35)));
+              const isMobile = size.w < 640;
+              const scaledFont = isMobile
+                ? Math.max(3.6, Math.min(6, 5 / Math.max(kx, 0.35)))
+                : Math.max(4.5, Math.min(8, 6.5 / Math.max(kx, 0.35)));
               const textW = block.label.length * scaledFont * 0.62 + 8;
               const textH = scaledFont + 6;
               return (
@@ -848,7 +859,7 @@ export default function JITGroundFloorMap({
 
       {/* Accessible index of every room on the floor (also the search catalogue). */}
       <ul className="sr-only" aria-label="All rooms on the JIT ground floor">
-        {JIT_GROUND_FLOOR_ROOMS.map((room) => (
+        {floorRooms.map((room) => (
           <li key={room.id}>
             {room.name}
             {room.number && room.number !== room.name ? ` (${room.number})` : ''} — {room.block.replace('BLOCK-', 'Block ')}
@@ -980,21 +991,6 @@ export default function JITGroundFloorMap({
           className="w-9 h-9 flex items-center justify-center bg-white border border-slate-200 rounded-lg shadow-sm text-[#1D6FE0] hover:bg-slate-50 cursor-pointer"
         >
           <Crosshair className="w-4 h-4" />
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMode((prev) => (prev === '2d' ? '3d' : '2d'))}
-          aria-pressed={mode === '3d'}
-          aria-label={mode === '3d' ? 'Switch to 2D map' : 'Switch to 3D map'}
-          title={mode === '3d' ? 'Switch to 2D view' : 'Switch to 3D view'}
-          className={`h-9 px-2 flex items-center justify-center rounded-lg border shadow-sm text-[11px] font-bold tracking-wide cursor-pointer transition-colors ${
-            mode === '3d'
-              ? 'bg-[#1D6FE0] border-[#1D6FE0] text-white'
-              : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-          }`}
-        >
-          {mode === '3d' ? '2D' : '3D'}
         </button>
       </div>
 

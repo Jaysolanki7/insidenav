@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import {
   Building2,
   Layers,
@@ -13,55 +13,40 @@ import {
   X,
   Sparkles,
   Shield,
-  Cross,
   AlertTriangle,
   DoorOpen,
   MapPin,
   Compass,
   Briefcase,
-  Sliders,
   Lock,
   LogOut,
   Save,
   CheckCircle2,
   Flame,
-  Activity,
-  Maximize2
+  Activity
 } from 'lucide-react';
 import {
   adminLogin,
   adminGetBuildings,
-  adminCreateBuilding,
-  adminUpdateBuilding,
   adminDeleteBuilding,
   adminGetFloors,
-  adminCreateFloor,
-  adminUpdateFloor,
   adminDeleteFloor,
   adminGetRooms,
   adminCreateRoom,
   adminUpdateRoom,
   adminDeleteRoom,
   adminGetDepartments,
-  adminCreateDepartment,
-  adminUpdateDepartment,
   adminDeleteDepartment,
   adminGetFacilities,
   adminGetEmergencyLocations,
   adminGetNodes,
-  adminCreateNode,
-  adminUpdateNode,
   adminDeleteNode,
-  adminGetEdges,
-  adminCreateEdge,
-  adminUpdateEdge,
   adminDeleteEdge,
 } from '../api/client';
 import QRCodeModal from '../components/Admin/QRCodeModal';
+import ModalPortal from '../components/common/ModalPortal';
 
 export default function AdminPage() {
-  const navigate = useNavigate();
-
   // AUTHENTICATION STATE
   const [authToken, setAuthToken] = useState(() => sessionStorage.getItem('adminToken') || '');
   const [loginUsername, setLoginUsername] = useState('admin');
@@ -80,18 +65,15 @@ export default function AdminPage() {
   const [facilities, setFacilities] = useState([]);
   const [emergencyLocs, setEmergencyLocs] = useState([]);
   const [nodes, setNodes] = useState([]);
-  const [edges, setEdges] = useState([]);
-  const [loading, setLoading] = useState(false);
   const [filterQuery, setFilterQuery] = useState('');
   const [notification, setNotification] = useState(null); // { type: 'success'|'error', text: '' }
 
   // MODAL STATES
   const [isAddRoomOpen, setIsAddRoomOpen] = useState(false);
-  const [isAddBuildingOpen, setIsAddBuildingOpen] = useState(false);
-  const [isAddFloorOpen, setIsAddFloorOpen] = useState(false);
-  const [isAddDeptOpen, setIsAddDeptOpen] = useState(false);
-  const [isAddNodeOpen, setIsAddNodeOpen] = useState(false);
-  const [isAddEdgeOpen, setIsAddEdgeOpen] = useState(false);
+  const [_isAddBuildingOpen, setIsAddBuildingOpen] = useState(false);
+  const [_isAddFloorOpen, setIsAddFloorOpen] = useState(false);
+  const [_isAddDeptOpen, setIsAddDeptOpen] = useState(false);
+  const [_isAddNodeOpen, setIsAddNodeOpen] = useState(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(null); // { type: 'room'|'building'|..., id, name }
 
@@ -111,43 +93,6 @@ export default function AdminPage() {
     building_id: '11111111-1111-1111-1111-111111111111'
   });
 
-  const [buildingForm, setBuildingForm] = useState({
-    name: '',
-    code: '',
-    description: '',
-    total_floors: 1,
-  });
-
-  const [floorForm, setFloorForm] = useState({
-    building_id: '11111111-1111-1111-1111-111111111111',
-    floor_number: 0,
-    floor_name: 'Ground Floor',
-  });
-
-  const [deptForm, setDeptForm] = useState({
-    name: '',
-    code: '',
-    description: '',
-  });
-
-  const [nodeForm, setNodeForm] = useState({
-    name: '',
-    node_code: '',
-    floor: 0,
-    x: 500,
-    y: 500,
-    node_type: 'waypoint',
-    is_accessible: true
-  });
-
-  const [edgeForm, setEdgeForm] = useState({
-    from_node_id: '',
-    to_node_id: '',
-    floor: 0,
-    distance_meters: 15.0,
-    wheelchair_accessible: true
-  });
-
   // MAP EDITOR STATE
   const [selectedEditorFloor, setSelectedEditorFloor] = useState(0);
   const [selectedEditorRoom, setSelectedEditorRoom] = useState(null);
@@ -159,7 +104,6 @@ export default function AdminPage() {
 
   // LOAD ALL DATA FROM DATABASE API
   const loadAllData = async () => {
-    setLoading(true);
     try {
       const bList = await adminGetBuildings();
       setBuildings(bList);
@@ -181,19 +125,14 @@ export default function AdminPage() {
 
       const nList = await adminGetNodes();
       setNodes(nList);
-
-      const eList = await adminGetEdges();
-      setEdges(eList);
     } catch (err) {
       console.warn('Admin load data error:', err);
-    } finally {
-      setLoading(false);
     }
   };
 
   useEffect(() => {
     if (authToken) {
-      loadAllData();
+      queueMicrotask(loadAllData);
     }
   }, [authToken]);
 
@@ -241,114 +180,6 @@ export default function AdminPage() {
       loadAllData();
     } catch (err) {
       showNotify('Failed to save room: ' + err.message, 'error');
-    }
-  };
-
-  // SAVE BUILDING
-  const handleSaveBuilding = async (e) => {
-    e.preventDefault();
-    if (!buildingForm.name || !buildingForm.code) {
-      showNotify('Please enter building name and code', 'error');
-      return;
-    }
-    try {
-      if (editingItem) {
-        await adminUpdateBuilding(editingItem.id, buildingForm);
-        showNotify(`Building "${buildingForm.name}" updated successfully`);
-      } else {
-        await adminCreateBuilding(buildingForm);
-        showNotify(`Building "${buildingForm.name}" created successfully`);
-      }
-      setIsAddBuildingOpen(false);
-      setEditingItem(null);
-      setBuildingForm({ name: '', code: '', description: '', total_floors: 1 });
-      loadAllData();
-    } catch (err) {
-      showNotify('Failed to save building: ' + err.message, 'error');
-    }
-  };
-
-  // SAVE FLOOR
-  const handleSaveFloor = async (e) => {
-    e.preventDefault();
-    try {
-      if (editingItem) {
-        await adminUpdateFloor(editingItem.id, floorForm);
-        showNotify('Floor updated successfully');
-      } else {
-        await adminCreateFloor(floorForm.building_id, floorForm.floor_number, floorForm.floor_name);
-        showNotify('Floor added successfully');
-      }
-      setIsAddFloorOpen(false);
-      setEditingItem(null);
-      setFloorForm({ building_id: '11111111-1111-1111-1111-111111111111', floor_number: 0, floor_name: 'Ground Floor' });
-      loadAllData();
-    } catch (err) {
-      showNotify('Failed to save floor: ' + err.message, 'error');
-    }
-  };
-
-  // SAVE DEPARTMENT
-  const handleSaveDept = async (e) => {
-    e.preventDefault();
-    if (!deptForm.name) {
-      showNotify('Please enter department name', 'error');
-      return;
-    }
-    try {
-      if (editingItem) {
-        await adminUpdateDepartment(editingItem.id, deptForm);
-        showNotify(`Department "${deptForm.name}" updated successfully`);
-      } else {
-        await adminCreateDepartment(deptForm);
-        showNotify(`Department "${deptForm.name}" created successfully`);
-      }
-      setIsAddDeptOpen(false);
-      setEditingItem(null);
-      setDeptForm({ name: '', code: '', description: '' });
-      loadAllData();
-    } catch (err) {
-      showNotify('Failed to save department: ' + err.message, 'error');
-    }
-  };
-
-  // SAVE NODE
-  const handleSaveNode = async (e) => {
-    e.preventDefault();
-    try {
-      if (editingItem) {
-        await adminUpdateNode(editingItem.id, nodeForm);
-        showNotify(`Node "${nodeForm.name}" updated successfully`);
-      } else {
-        await adminCreateNode(nodeForm);
-        showNotify(`Node "${nodeForm.name}" created successfully`);
-      }
-      setIsAddNodeOpen(false);
-      setEditingItem(null);
-      setNodeForm({ name: '', node_code: '', floor: 0, x: 500, y: 500, node_type: 'waypoint', is_accessible: true });
-      loadAllData();
-    } catch (err) {
-      showNotify('Failed to save node: ' + err.message, 'error');
-    }
-  };
-
-  // SAVE EDGE
-  const handleSaveEdge = async (e) => {
-    e.preventDefault();
-    try {
-      if (editingItem) {
-        await adminUpdateEdge(editingItem.id, edgeForm);
-        showNotify('Navigation edge updated successfully');
-      } else {
-        await adminCreateEdge(edgeForm);
-        showNotify('Navigation edge created successfully');
-      }
-      setIsAddEdgeOpen(false);
-      setEditingItem(null);
-      setEdgeForm({ from_node_id: '', to_node_id: '', floor: 0, distance_meters: 15.0, wheelchair_accessible: true });
-      loadAllData();
-    } catch (err) {
-      showNotify('Failed to save edge: ' + err.message, 'error');
     }
   };
 
@@ -1065,8 +896,15 @@ export default function AdminPage() {
 
       {/* ADD / EDIT ROOM MODAL */}
       {isAddRoomOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-slate-900 border border-indigo-500/40 rounded-3xl p-6 shadow-2xl space-y-4 relative max-h-[90vh] overflow-y-auto">
+        <ModalPortal>
+          <div
+            className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-start justify-center p-4 pt-8 sm:pt-14 overflow-y-auto modal-backdrop"
+            onClick={() => setIsAddRoomOpen(false)}
+          >
+            <div
+              className="w-full max-w-lg bg-slate-900 border border-indigo-500/40 rounded-3xl p-6 shadow-2xl space-y-4 relative max-h-[calc(100dvh-4rem)] overflow-y-auto panel-enter-scale"
+              onClick={(e) => e.stopPropagation()}
+            >
             <button
               onClick={() => setIsAddRoomOpen(false)}
               className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-xl"
@@ -1186,17 +1024,25 @@ export default function AdminPage() {
                 className="w-full mt-3 bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 transition shadow-md"
               >
                 <Check className="w-4 h-4" />
-                <span>{editingItem ? 'Save Changes' : 'Save Room to Supabase'}</span>
+                <span>{editingItem ? 'Save Changes' : 'Save Room to Database'}</span>
               </button>
             </form>
+            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* DELETE CONFIRMATION DIALOG */}
       {deleteConfirm && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-sm bg-slate-900 border border-rose-500/40 rounded-3xl p-6 shadow-2xl space-y-4 text-center">
+        <ModalPortal>
+          <div
+            className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-start justify-center p-4 pt-12 sm:pt-20 overflow-y-auto modal-backdrop"
+            onClick={() => setDeleteConfirm(null)}
+          >
+            <div
+              className="w-full max-w-sm bg-slate-900 border border-rose-500/40 rounded-3xl p-6 shadow-2xl space-y-4 text-center panel-enter-scale"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="w-12 h-12 bg-rose-500/20 text-rose-400 rounded-full flex items-center justify-center mx-auto">
               <AlertTriangle className="w-6 h-6" />
             </div>
@@ -1205,7 +1051,7 @@ export default function AdminPage() {
               <h3 className="text-base font-extrabold text-white">Confirm Deletion</h3>
               <p className="text-xs text-slate-300 mt-1">
                 Are you sure you want to delete <span className="font-bold text-rose-400">"{deleteConfirm.name}"</span>?
-                This will delete it from Supabase.
+                This will delete it from the database.
               </p>
             </div>
 
@@ -1223,8 +1069,9 @@ export default function AdminPage() {
                 Delete Now
               </button>
             </div>
+            </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       <QRCodeModal isOpen={isQrModalOpen} onClose={() => setIsQrModalOpen(false)} />

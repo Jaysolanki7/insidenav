@@ -9,7 +9,6 @@ import StartingLocationModal from "../components/Map/StartingLocationModal";
 import SearchModal from "../components/Search/SearchModal";
 import AIAssistantDrawer from "../components/AI/AIAssistantDrawer";
 import { useNavigation } from "../context/NavigationContext";
-import { fetchFloorMap, fetchBuildingById } from "../api/client";
 import {
   Navigation,
   X,
@@ -35,11 +34,21 @@ export default function MapPage() {
     navigateTo,
     activeBuilding,
     setActiveBuilding,
+    destinationNode,
+    floorMapData,
+    loadingFloor,
+    availableBuildings,
   } = useNavigation();
-  const [floorData, setFloorData] = useState(null);
-  const [loading, setLoading] = useState(false);
   const [showSteps, setShowSteps] = useState(false);
-  const [showStartModal, setShowStartModal] = useState(true);
+  const [showStartModal, setShowStartModal] = useState(
+    () =>
+      !destinationNode &&
+      !activeRoute &&
+      !searchParams.get("qr") &&
+      !searchParams.get("dest") &&
+      !searchParams.get("room") &&
+      !searchParams.get("to")
+  );
 
   useEffect(() => {
     if (buildingCode) {
@@ -49,6 +58,13 @@ export default function MapPage() {
 
   const activeBuildingCode =
     buildingCode || activeBuilding || "jit-college-main";
+
+  const activeBuildingObj = availableBuildings.find(
+    (b) => b.code === activeBuildingCode || b.id === activeBuildingCode
+  );
+  const availableFloorNumbers = activeBuildingObj?.floors?.length
+    ? activeBuildingObj.floors.map((f) => f.floor_number)
+    : [0, 1, 2];
 
   // Read QR starting position, destination and floor query parameters from URL
   // Example: /map?qr=NODE_MAIN_ENTRANCE or /map?floor=0&dest=r-102
@@ -69,36 +85,20 @@ export default function MapPage() {
 
     if (qrParam) {
       setStartFromQR(qrParam);
-    } else {
-      // If user navigated to map without a specific QR, ask where they are standing right now
+      setShowStartModal(false);
+    } else if (!destinationNode && !activeRoute && !destParam) {
       const seen = sessionStorage.getItem("insideNav_startPromptSeen");
       if (!seen) {
-        setShowStartModal(true);
         sessionStorage.setItem("insideNav_startPromptSeen", "true");
+        queueMicrotask(() => setShowStartModal(true));
       }
     }
 
     if (destParam) {
       navigateTo(destParam);
+      setShowStartModal(false);
     }
-  }, [searchParams]);
-
-  // Load building meta & floor data from FastAPI backend if connected
-  useEffect(() => {
-    async function loadData() {
-      setLoading(true);
-      try {
-        const building = await fetchBuildingById(activeBuildingCode);
-        const data = await fetchFloorMap(activeBuildingCode, currentFloor);
-        setFloorData(data);
-      } catch (err) {
-        // Local state already has authoritative JIT Ground Floor data
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadData();
-  }, [activeBuildingCode, currentFloor]);
+  }, [activeRoute, destinationNode, navigateTo, searchParams, setCurrentFloor, setStartFromQR]);
 
   return (
     <div className="min-h-screen bg-[#F5F7F5] flex flex-col overflow-hidden text-[#17251F]">
@@ -109,19 +109,13 @@ export default function MapPage() {
         <div className="flex items-center gap-2">
           <Building2 className="w-4 h-4 text-[#147D55]" />
           <span className="font-bold text-[#17251F]">
-            {activeBuilding === "symd-college"
-              ? "S.Y.M.D. COLLEGE"
-              : activeBuilding === "jry-pharmacy-college"
-                ? "JRY PHARMACY COLLEGE"
-                : "J.I.T. (COLLEGE BUILDING)"}
+            {floorMapData?.building_name || activeBuildingObj?.name || "J.I.T. (COLLEGE BUILDING)"}
           </span>
           <span className="text-[#68766F]">•</span>
           <span className="text-[#147D55] font-semibold">
-            {currentFloor === 2
-              ? "Second Floor (DRG. JIT/P/4)"
-              : currentFloor === 1
-                ? "First Floor (DRG. JIT/P/3)"
-                : "Ground Floor (DRG. JIT/P/2)"}
+            {currentFloor === 0
+              ? `Ground Floor${floorMapData?.plan?.drawingNo ? ` (DRG. ${floorMapData.plan.drawingNo})` : ''}`
+              : `${currentFloor === 1 ? 'First Floor' : 'Second Floor'} (Upcoming)`}
           </span>
         </div>
         <div className="flex items-center gap-2 text-[11px]">
@@ -145,7 +139,7 @@ export default function MapPage() {
       </div>
 
       <main className="flex-1 relative flex items-center justify-center overflow-hidden">
-        <FloorSelector availableFloors={[0, 1, 2]} />
+        <FloorSelector availableFloors={availableFloorNumbers} />
         <QuickFilterBar />
 
         {/* Active Route Indoor Navigation Banner */}
@@ -222,7 +216,7 @@ export default function MapPage() {
           </div>
         )}
 
-        <FloorMap floorData={floorData} loading={loading} />
+        <FloorMap floorData={floorMapData} loading={loadingFloor} />
 
         <RoomDetailCard />
         <SearchModal />

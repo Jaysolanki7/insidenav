@@ -1,38 +1,31 @@
 import React from 'react';
 import { Accessibility, FlaskConical, Users, Building, Building2, Check } from 'lucide-react';
 import { useNavigation } from '../../context/NavigationContext';
-import { JIT_GROUND_FLOOR_ROOMS } from '../../data/jitGroundFloorData';
-import { JIT_FIRST_FLOOR_ROOMS } from '../../data/jitFirstFloorData';
-import { JIT_SECOND_FLOOR_ROOMS } from '../../data/jitSecondFloorData';
 
 export default function QuickFilterBar() {
   const {
-    currentFloor,
+    floorMapData,
     isAccessibleOnly,
     setIsAccessibleOnly,
     setSelectedRoom,
     navigateTo,
     destinationNode,
-    startNode,
     selectedRoom,
   } = useNavigation();
 
-  // Toggle Wheelchair Accessible Route
   const handleToggleAccessible = () => {
     const nextAccessibleState = !isAccessibleOnly;
     setIsAccessibleOnly(nextAccessibleState);
 
     if (destinationNode) {
-      const fromId = startNode?.id || (currentFloor === 2 ? 'NODE_2F_STAIR_B3_W' : currentFloor === 1 ? 'NODE_1F_STAIR_B3_W' : 'NODE_MAIN_ENTRANCE');
-      const toId = destinationNode.id;
-      navigateTo(toId);
+      navigateTo(destinationNode.id, nextAccessibleState);
     }
   };
 
   const handleSelectQuickCategory = (category) => {
-    const roomsList = currentFloor === 2 ? JIT_SECOND_FLOOR_ROOMS : currentFloor === 1 ? JIT_FIRST_FLOOR_ROOMS : JIT_GROUND_FLOOR_ROOMS;
+    const roomsList = floorMapData?.rooms || [];
     const matched = roomsList.find(
-      (r) => r.category.toLowerCase() === category.toLowerCase()
+      (r) => String(r.category || '').toLowerCase() === category.toLowerCase()
     );
     if (matched) {
       setSelectedRoom(matched);
@@ -68,10 +61,10 @@ export default function QuickFilterBar() {
       {/* Quick Labs Filter */}
       <button
         type="button"
-        onClick={() => handleSelectQuickCategory('LAB')}
-        aria-pressed={selectedRoom?.category === 'LAB'}
+        onClick={() => handleSelectQuickCategory('lab')}
+        aria-pressed={selectedRoom?.category?.toLowerCase() === 'lab'}
         className={`flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] font-medium cursor-pointer chip ${
-          selectedRoom?.category === 'LAB'
+          selectedRoom?.category?.toLowerCase() === 'lab'
             ? 'bg-[#E8F3ED] text-[#147D55] border border-[#C7E3D4] chip-selected'
             : 'bg-[#F5F7F5] text-[#17251F] hover:bg-[#EAEFEA] border border-[#E4EAE5]'
         }`}
@@ -84,10 +77,10 @@ export default function QuickFilterBar() {
       {/* Quick Principal Cabin Filter */}
       <button
         type="button"
-        onClick={() => handleSelectQuickCategory('CABIN')}
-        aria-pressed={selectedRoom?.category === 'CABIN'}
+        onClick={() => handleSelectQuickCategory('cabin')}
+        aria-pressed={selectedRoom?.category?.toLowerCase() === 'cabin'}
         className={`flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] font-medium cursor-pointer chip ${
-          selectedRoom?.category === 'CABIN'
+          selectedRoom?.category?.toLowerCase() === 'cabin'
             ? 'bg-[#E8F3ED] text-[#147D55] border border-[#C7E3D4] chip-selected'
             : 'bg-[#F5F7F5] text-[#17251F] hover:bg-[#EAEFEA] border border-[#E4EAE5]'
         }`}
@@ -100,10 +93,10 @@ export default function QuickFilterBar() {
       {/* Quick Bank Filter */}
       <button
         type="button"
-        onClick={() => handleSelectQuickCategory('BANK')}
-        aria-pressed={selectedRoom?.category === 'BANK'}
+        onClick={() => handleSelectQuickCategory('bank')}
+        aria-pressed={selectedRoom?.category?.toLowerCase() === 'bank'}
         className={`flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] font-medium cursor-pointer chip ${
-          selectedRoom?.category === 'BANK'
+          selectedRoom?.category?.toLowerCase() === 'bank'
             ? 'bg-[#E8F3ED] text-[#147D55] border border-[#C7E3D4] chip-selected'
             : 'bg-[#F5F7F5] text-[#17251F] hover:bg-[#EAEFEA] border border-[#E4EAE5]'
         }`}
@@ -116,10 +109,10 @@ export default function QuickFilterBar() {
       {/* Quick Washrooms Filter */}
       <button
         type="button"
-        onClick={() => handleSelectQuickCategory('TOILET')}
-        aria-pressed={selectedRoom?.category === 'TOILET'}
+        onClick={() => handleSelectQuickCategory('toilet')}
+        aria-pressed={selectedRoom?.category?.toLowerCase() === 'toilet'}
         className={`flex items-center gap-1 px-2.5 py-1.5 rounded-[10px] font-medium cursor-pointer chip ${
-          selectedRoom?.category === 'TOILET'
+          selectedRoom?.category?.toLowerCase() === 'toilet'
             ? 'bg-[#E8F3ED] text-[#147D55] border border-[#C7E3D4] chip-selected'
             : 'bg-[#F5F7F5] text-[#17251F] hover:bg-[#EAEFEA] border border-[#E4EAE5]'
         }`}

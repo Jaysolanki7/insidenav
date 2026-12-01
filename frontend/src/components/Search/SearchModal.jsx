@@ -3,10 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Search, X, MapPin, ArrowRight, Building2, Tag, Loader2, Sparkles, Navigation } from 'lucide-react';
 import { useNavigation } from '../../context/NavigationContext';
 import { searchRooms } from '../../api/client';
-import { searchJITRooms } from '../../data/jitGroundFloorData';
-import { searchJIT1FRooms } from '../../data/jitFirstFloorData';
-import { searchJIT2FRooms } from '../../data/jitSecondFloorData';
 import { Badge, StatusState } from '../ui';
+import ModalPortal from '../common/ModalPortal';
 
 export default function SearchModal() {
   const navigate = useNavigate();
@@ -18,42 +16,31 @@ export default function SearchModal() {
 
   const categories = ['All', 'Lab', 'Classroom', 'Office', 'Cabin', 'Auditorium', 'Bank', 'Toilet', 'Facility'];
 
-  // Search Ground Floor Rooms
+  // Search verified rooms across all floors from backend API
   useEffect(() => {
     if (!isSearchOpen) return;
 
+    let active = true;
     setLoading(true);
-    // Instant local verified search on JIT Ground, First & Second Floor data
-    const gfMatches = searchJITRooms(query).map((r) => ({ ...r, floor: 0 }));
-    const ffMatches = searchJIT1FRooms(query).map((r) => ({ ...r, floor: 1 }));
-    const sfMatches = searchJIT2FRooms(query).map((r) => ({ ...r, floor: 2 }));
-    let localMatches = [...gfMatches, ...ffMatches, ...sfMatches];
-    if (selectedCategory !== 'All') {
-      localMatches = localMatches.filter(
-        (r) => r.category.toLowerCase() === selectedCategory.toLowerCase()
-      );
-    }
-
-    // Also attempt backend search if available
     const timer = setTimeout(async () => {
       try {
-        const catFilter = selectedCategory === 'All' ? null : selectedCategory.toLowerCase().replace(' ', '_');
-        const apiData = await searchRooms(query, 0, catFilter);
-        if (apiData && apiData.length > 0) {
-          setResults(apiData.map((r) => ({ ...r, floor: r.floor ?? 0 })));
-          setLoading(false);
-          return;
+        const catFilter =
+          selectedCategory === 'All' ? null : selectedCategory.toLowerCase().replace(/\s+/g, '_');
+        const apiData = await searchRooms(query, null, catFilter);
+        if (active) {
+          setResults((apiData || []).map((r) => ({ ...r, floor: r.floor ?? 0 })));
         }
       } catch {
-        // Fall back gracefully to local verified JIT data
+        if (active) setResults([]);
+      } finally {
+        if (active) setLoading(false);
       }
-      setResults(localMatches);
-      setLoading(false);
     }, 100);
 
-    setResults(localMatches);
-
-    return () => clearTimeout(timer);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [query, selectedCategory, isSearchOpen]);
 
   // Handle escape key
@@ -90,13 +77,14 @@ export default function SearchModal() {
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="search-modal-title"
-      className="fixed inset-0 z-50 bg-[#17251F]/40 backdrop-blur-xs flex items-start justify-center p-4 pt-12 sm:pt-20 modal-backdrop"
-      onClick={() => setIsSearchOpen(false)}
-    >
+    <ModalPortal>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="search-modal-title"
+        className="fixed inset-0 z-50 bg-[#17251F]/40 backdrop-blur-xs flex items-start justify-center p-4 pt-10 sm:pt-16 overflow-y-auto modal-backdrop"
+        onClick={() => setIsSearchOpen(false)}
+      >
       <div
         className="w-full max-w-xl bg-white border border-[#E4EAE5] rounded-[16px] shadow-[0_16px_36px_-6px_rgba(16,59,46,0.15)] overflow-hidden flex flex-col max-h-[82vh] panel-enter-scale"
         onClick={(e) => e.stopPropagation()}
@@ -226,5 +214,6 @@ export default function SearchModal() {
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

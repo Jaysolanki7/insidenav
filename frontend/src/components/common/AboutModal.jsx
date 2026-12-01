@@ -2,18 +2,20 @@ import React from 'react';
 import { X, ShieldCheck, Map, Compass, QrCode, Building2, ExternalLink } from 'lucide-react';
 import { Button, Badge } from '../ui';
 import InsideNavLogo from './InsideNavLogo';
+import ModalPortal from './ModalPortal';
 
 export default function AboutModal({ isOpen, onClose }) {
   if (!isOpen) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="about-modal-title"
-      className="fixed inset-0 z-50 bg-[#17251F]/40 backdrop-blur-xs flex items-center justify-center p-4 modal-backdrop"
-      onClick={onClose}
-    >
+    <ModalPortal>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="about-modal-title"
+        className="fixed inset-0 z-50 bg-[#17251F]/40 backdrop-blur-xs flex items-start justify-center p-4 pt-10 sm:pt-16 overflow-y-auto modal-backdrop"
+        onClick={onClose}
+      >
       <div
         className="w-full max-w-lg bg-white rounded-[16px] border border-[#E4EAE5] shadow-[0_12px_28px_-4px_rgba(16,59,46,0.12)] p-6 sm:p-7 space-y-5 relative panel-enter-scale"
         onClick={(e) => e.stopPropagation()}
@@ -104,5 +106,6 @@ export default function AboutModal({ isOpen, onClose }) {
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

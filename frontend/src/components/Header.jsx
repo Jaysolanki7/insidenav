@@ -10,8 +10,6 @@ import {
   Compass,
 } from "lucide-react";
 import { useNavigation } from "../context/NavigationContext";
-import AboutModal from "./common/AboutModal";
-import InsideNavLogo from "./common/InsideNavLogo";
 
 export default function Header() {
   const {
@@ -38,9 +36,6 @@ export default function Header() {
             className="flex items-center gap-2.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600 rounded-lg p-0.5 btn-interactive"
             aria-label="InsideNav Home"
           >
-            <div className="w-8 h-8 rounded-lg bg-slate-900 flex items-center justify-center shadow-xs group-hover:bg-slate-800 transition-colors group-hover:scale-105 duration-200">
-              <InsideNavLogo size={22} />
-            </div>
             <div className="flex flex-col">
               <span className="font-extrabold text-base tracking-tight text-slate-900 leading-tight">
                 Inside<span className="text-teal-600">Nav</span>

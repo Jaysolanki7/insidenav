@@ -1,68 +1,78 @@
 import re
-from typing import List, Dict, Any, Optional, Tuple
-from app.db.supabase_client import db_client
-from app.schemas.ai import TargetRoomInfo
+from typing import Any, Dict, List, Optional
+from app.services.building_service import query_rooms
 
-# Known campus domain aliases mapping common terms to normalized search keys
-CAMPUS_ALIASES = {
-    "audi": "Audi. Hall",
-    "auditorium": "Audi. Hall",
-    "seminar": "Seminar Hall",
-    "seminar hall": "Seminar Hall",
-    "bank": "S.B.I. Bank",
-    "sbi": "S.B.I. Bank",
-    "s.b.i.": "S.B.I. Bank",
+CAMPUS_ALIASES: Dict[str, str] = {
+    "sbi bank branch": "S.B.I. Bank",
     "sbi bank": "S.B.I. Bank",
-    "atm": "S.B.I. Bank",
+    "bank": "S.B.I. Bank",
+    "principal office": "Principal Cabin",
+    "principal room": "Principal Cabin",
     "principal": "Principal Cabin",
-    "principal cabin": "Principal Cabin",
-    "director": "Principal Cabin",
-    "hod": "HOD Office",
-    "admin": "Main Office",
-    "office": "Main Office",
+    "director office": "Director Cabin",
+    "hod civil": "HOD Cabin Civil",
+    "hod cabin civil": "HOD Cabin Civil",
+    "civil hod": "HOD Cabin Civil",
     "main office": "Main Office",
-    "accounts": "Main Office",
-    "fee counter": "Main Office",
-    "dean": "Dean Academic",
-    "library": "Library",
-    "reading hall": "Reading Hall",
-    "canteen": "Canteen",
-    "cafeteria": "Canteen",
-    "food": "Canteen",
-    "water": "Water Cooler",
-    "water cooler": "Water Cooler",
-    "drinking water": "Water Cooler",
-    "paani": "Water Cooler",
+    "admin office": "Admin Office",
     "washroom": "Toilet",
-    "toilet": "Toilet",
     "restroom": "Toilet",
-    "shauchalaya": "Toilet",
-    "first aid": "First Aid",
-    "medical": "First Aid",
-    "doctor": "First Aid",
-    "porch": "Main Entrance Porch",
-    "entrance": "Main Entrance Porch",
-    "gate": "Main Entrance Porch",
-    "atrium": "Enatrium",
-    "chemistry": "Chemistry Lab-6",
-    "chem lab": "Chemistry Lab-6",
-    "chemistry lab": "Chemistry Lab-6",
-    "physics": "Physics Lab-7",
-    "physics lab": "Physics Lab-7",
-    "language lab": "Language Lab",
+    "bathroom": "Toilet",
+    "toilet": "Toilet",
+    "drinking water": "Water",
+    "water cooler": "Water",
 }
 
+STOP_WORDS = {
+    "the", "a", "an", "to", "of", "for", "in", "on", "at", "by",
+    "room", "no", "number", "branch", "floor", "location", "please",
+    "ka", "ki", "ke", "ko", "me", "mein", "par", "pe", "hai", "hain",
+}
+
+
 class DestinationResolver:
-    """
-    Authoritative Ground-Truth Destination Resolution Engine.
-    Resolves extracted queries strictly against registered rooms in the SQLite/Supabase database.
-    NEVER hallucinates or invents non-existent rooms.
-    """
+    @staticmethod
+    def normalize(text: Any) -> str:
+        cleaned = re.sub(r"[^a-z0-9\s]", " ", str(text or "").lower())
+        return re.sub(r"\s+", " ", cleaned).strip()
 
     @staticmethod
-    def _normalize(text: str) -> str:
-        """Strip special characters and collapse extra whitespaces"""
-        return re.sub(r"[^a-zA-Z0-9\s]", " ", text.lower()).strip()
+    def to_target_info(r: Dict[str, Any]) -> Dict[str, Any]:
+        return {
+            "id": str(r["id"]),
+            "name": r.get("name") or "Unknown Room",
+            "code": r.get("room_number") or r.get("code") or "",
+            "floor": int(r.get("floor", 0) or 0),
+            "x": float(r.get("x", 0) or 0),
+            "y": float(r.get("y", 0) or 0),
+            "category": r.get("category") or "room",
+            "department": r.get("department") or "General",
+            "node_id": r.get("node_id"),
+            "description": r.get("description"),
+        }
+
+    @staticmethod
+    def format_floor_label(floor: int, language: str) -> str:
+        if floor == 0:
+            return "Ground Floor" if language == "en" else "Ground Floor (मंजिल 0)"
+        if floor == 1:
+            return "1st Floor" if language == "en" else "1st Floor (मंजिल 1)"
+        if floor == 2:
+            return "2nd Floor" if language == "en" else "2nd Floor (मंजिल 2)"
+        return f"Floor {floor}"
+
+    @staticmethod
+    def get_clarify_prompt(language: str) -> str:
+        if language in ("hi", "hinglish"):
+            return "Kripya batayein aap kis room, lab ya department jaana chahte hain?"
+        return "Please specify which room, lab, or department you would like to navigate to."
+
+    @classmethod
+    def format_multi_clarification(cls, matches: List[Dict[str, Any]], language: str) -> str:
+        names = [f"{m['name']} ({cls.format_floor_label(m['floor'], language)})" for m in matches[:3]]
+        if language in ("hi", "hinglish"):
+            return f"Aapke query ke liye multiple sthan mile hain: {', '.join(names)}. Kripya select karein."
+        return f"Multiple matching locations found: {', '.join(names)}. Please choose your destination."
 
     @classmethod
     def resolve(
@@ -70,175 +80,210 @@ class DestinationResolver:
         query: Optional[str],
         current_floor: int = 0,
         building_id: Optional[str] = None,
-        language: str = "en"
-    ) -> Tuple[bool, Optional[TargetRoomInfo], List[TargetRoomInfo], bool, Optional[str], List[str]]:
-        """
-        Verify destination query against building database.
+        language: str = "en",
+        rooms_override: Optional[List[Dict[str, Any]]] = None,
+    ) -> Dict[str, Any]:
+        if not query or not str(query).strip():
+            return {
+                "found": False,
+                "target": None,
+                "multiple_matches": [],
+                "requires_clarification": True,
+                "clarification_question": cls.get_clarify_prompt(language),
+                "clarification_options": [],
+            }
 
-        Returns:
-            found (bool)
-            target (Optional[TargetRoomInfo])
-            multiple_matches (List[TargetRoomInfo])
-            requires_clarification (bool)
-            clarification_question (Optional[str])
-            clarification_options (List[str])
-        """
-        if not query or not query.strip():
-            return False, None, [], True, cls._get_clarify_prompt(language), []
+        clean_q = str(query).strip()
+        q_norm = cls.normalize(clean_q)
 
-        clean_q = query.strip()
-        q_norm = cls._normalize(clean_q)
-
-        # 1. Fetch authoritative ground-truth rooms from database client
-        try:
-            rooms = db_client.get_rooms(building_id=building_id)
-        except Exception:
-            rooms = []
+        rooms = rooms_override
+        if rooms is None:
+            try:
+                rooms = query_rooms(building_id=building_id)
+            except Exception:
+                rooms = []
 
         if not rooms:
-            return False, None, [], False, None, []
+            return {
+                "found": False,
+                "target": None,
+                "multiple_matches": [],
+                "requires_clarification": False,
+                "clarification_question": None,
+                "clarification_options": [],
+            }
 
-        # 2. Phase 1: Exact Room Code Match (e.g. "101", "102", "115", "122", "167", "425")
+        # Phase 1: Exact Room Code Match
         num_match = re.search(r"\b(\d+[A-Za-z]?)\b", clean_q)
-        exact_number_matches = []
         if num_match:
             candidate_num = num_match.group(1).lower()
-            for r in rooms:
-                r_num = r.get("room_number", "").lower().replace(" ", "")
-                if r_num == candidate_num:
-                    exact_number_matches.append(r)
+            exact_number_matches = [
+                r
+                for r in rooms
+                if re.sub(r"\s+", "", str(r.get("room_number") or "").lower()) == candidate_num
+            ]
+            if len(exact_number_matches) == 1:
+                return {
+                    "found": True,
+                    "target": cls.to_target_info(exact_number_matches[0]),
+                    "multiple_matches": [],
+                    "requires_clarification": False,
+                    "clarification_question": None,
+                    "clarification_options": [],
+                }
+            if len(exact_number_matches) > 1:
+                same_floor = [r for r in exact_number_matches if r.get("floor") == current_floor]
+                if len(same_floor) == 1:
+                    return {
+                        "found": True,
+                        "target": cls.to_target_info(same_floor[0]),
+                        "multiple_matches": [],
+                        "requires_clarification": False,
+                        "clarification_question": None,
+                        "clarification_options": [],
+                    }
+                matches = [cls.to_target_info(r) for r in exact_number_matches]
+                return {
+                    "found": False,
+                    "target": None,
+                    "multiple_matches": matches,
+                    "requires_clarification": True,
+                    "clarification_question": cls.format_multi_clarification(matches, language),
+                    "clarification_options": [f"{m['name']} (Floor {m['floor']})" for m in matches],
+                }
 
-        if len(exact_number_matches) == 1:
-            target = cls._to_target_info(exact_number_matches[0])
-            return True, target, [], False, None, []
-        elif len(exact_number_matches) > 1:
-            same_floor = [r for r in exact_number_matches if r.get("floor") == current_floor]
-            if len(same_floor) == 1:
-                return True, cls._to_target_info(same_floor[0]), [], False, None, []
-            matches = [cls._to_target_info(r) for r in exact_number_matches]
-            opts = [f"{m.name} (Floor {m.floor})" for m in matches]
-            return False, None, matches, True, cls._format_multi_clarification(matches, language), opts
-
-        # 3. Phase 2: Exact Name Match (Normalized)
+        # Phase 2: Exact Normalized Name Match
         for r in rooms:
-            r_norm = cls._normalize(r.get("name", ""))
-            if q_norm == r_norm:
-                return True, cls._to_target_info(r), [], False, None, []
+            if q_norm == cls.normalize(r.get("name")):
+                return {
+                    "found": True,
+                    "target": cls.to_target_info(r),
+                    "multiple_matches": [],
+                    "requires_clarification": False,
+                    "clarification_question": None,
+                    "clarification_options": [],
+                }
 
-        # 4. Phase 3: Explicit High-Priority Alias Mapping
+        # Phase 3: High-Priority Alias Mapping
         alias_target_name = None
-        for a_key, a_val in sorted(CAMPUS_ALIASES.items(), key=lambda x: len(x[0]), reverse=True):
-            if re.search(r"\b" + re.escape(a_key) + r"\b", q_norm):
+        for a_key, a_val in sorted(CAMPUS_ALIASES.items(), key=lambda kv: len(kv[0]), reverse=True):
+            if re.search(rf"\b{re.escape(a_key)}\b", q_norm):
                 alias_target_name = a_val
                 break
 
         if alias_target_name:
-            alias_norm = cls._normalize(alias_target_name)
-            # Prioritize exact name match to alias
-            exact_alias_matches = [r for r in rooms if cls._normalize(r.get("name", "")) == alias_norm]
+            alias_norm = cls.normalize(alias_target_name)
+            exact_alias_matches = [r for r in rooms if cls.normalize(r.get("name")) == alias_norm]
             if len(exact_alias_matches) == 1:
-                return True, cls._to_target_info(exact_alias_matches[0]), [], False, None, []
+                return {
+                    "found": True,
+                    "target": cls.to_target_info(exact_alias_matches[0]),
+                    "multiple_matches": [],
+                    "requires_clarification": False,
+                    "clarification_question": None,
+                    "clarification_options": [],
+                }
 
-            alias_matches = []
-            for r in rooms:
-                r_name_norm = cls._normalize(r.get("name", ""))
-                if alias_norm in r_name_norm:
-                    alias_matches.append(r)
-
+            alias_matches = [r for r in rooms if alias_norm in cls.normalize(r.get("name"))]
             if len(alias_matches) == 1:
-                return True, cls._to_target_info(alias_matches[0]), [], False, None, []
-            elif len(alias_matches) > 1:
+                return {
+                    "found": True,
+                    "target": cls.to_target_info(alias_matches[0]),
+                    "multiple_matches": [],
+                    "requires_clarification": False,
+                    "clarification_question": None,
+                    "clarification_options": [],
+                }
+
+            if len(alias_matches) > 1:
                 same_floor = [r for r in alias_matches if r.get("floor") == current_floor]
                 if len(same_floor) == 1:
-                    return True, cls._to_target_info(same_floor[0]), [], False, None, []
-                target_infos = [cls._to_target_info(r) for r in alias_matches[:4]]
-                opts = [f"{m.name} ({cls._format_floor_label(m.floor, language)})" for m in target_infos]
-                return False, None, target_infos, True, cls._format_multi_clarification(target_infos, language), opts
+                    return {
+                        "found": True,
+                        "target": cls.to_target_info(same_floor[0]),
+                        "multiple_matches": [],
+                        "requires_clarification": False,
+                        "clarification_question": None,
+                        "clarification_options": [],
+                    }
+                target_infos = [cls.to_target_info(r) for r in alias_matches[:4]]
+                return {
+                    "found": False,
+                    "target": None,
+                    "multiple_matches": target_infos,
+                    "requires_clarification": True,
+                    "clarification_question": cls.format_multi_clarification(target_infos, language),
+                    "clarification_options": [
+                        f"{m['name']} ({cls.format_floor_label(m['floor'], language)})"
+                        for m in target_infos
+                    ],
+                }
 
-        # 5. Phase 4: Word-Boundary Token Matching (Strictly on name, room_number, category, department)
-        q_tokens = [tok for tok in q_norm.split() if tok not in ["the", "in", "to", "at", "for", "is", "where", "branch", "please"]]
+        # Phase 4: Word-Boundary Token Matching
+        q_tokens = [tok for tok in q_norm.split() if tok and tok not in STOP_WORDS]
         matched_rooms: List[Dict[str, Any]] = []
 
         if q_tokens:
             for r in rooms:
-                # Search name, room number, category, department (do not search description to avoid matching CAD dimensions)
-                searchable = f"{r.get('name', '')} {r.get('room_number', '')} {r.get('category', '')} {r.get('department', '')}".lower()
-                # Enforce that every token in query matches as a whole word boundary
-                all_tokens_match = True
-                for tok in q_tokens:
-                    # Token must match as a word boundary so "12" does NOT match "122" or "124"
-                    if not re.search(r"\b" + re.escape(tok) + r"\b", searchable):
-                        all_tokens_match = False
-                        break
-                if all_tokens_match:
+                searchable = " ".join(
+                    [
+                        str(r.get("name") or ""),
+                        str(r.get("label") or ""),
+                        str(r.get("room_number") or ""),
+                        str(r.get("category") or ""),
+                        str(r.get("department") or ""),
+                    ]
+                ).lower()
+                if all(re.search(rf"\b{re.escape(tok)}\b", searchable) for tok in q_tokens):
                     matched_rooms.append(r)
 
-        # 6. Evaluate findings
         if not matched_rooms:
-            # DESTINATION DOES NOT EXIST IN BUILDING RECORDS!
-            # The AI must NEVER fabricate a match.
-            return False, None, [], False, None, []
+            return {
+                "found": False,
+                "target": None,
+                "multiple_matches": [],
+                "requires_clarification": False,
+                "clarification_question": None,
+                "clarification_options": [],
+            }
 
-        # Deduplicate matches by room id
-        unique_matches: List[Dict[str, Any]] = []
         seen_ids = set()
+        unique_matches: List[Dict[str, Any]] = []
         for r in matched_rooms:
             if r["id"] not in seen_ids:
                 seen_ids.add(r["id"])
                 unique_matches.append(r)
 
-        # If exactly 1 match
         if len(unique_matches) == 1:
-            target = cls._to_target_info(unique_matches[0])
-            return True, target, [], False, None, []
+            return {
+                "found": True,
+                "target": cls.to_target_info(unique_matches[0]),
+                "multiple_matches": [],
+                "requires_clarification": False,
+                "clarification_question": None,
+                "clarification_options": [],
+            }
 
-        # If multiple matches on the current floor vs others
         same_floor_matches = [r for r in unique_matches if r.get("floor") == current_floor]
         if len(same_floor_matches) == 1:
-            target = cls._to_target_info(same_floor_matches[0])
-            return True, target, [], False, None, []
+            return {
+                "found": True,
+                "target": cls.to_target_info(same_floor_matches[0]),
+                "multiple_matches": [],
+                "requires_clarification": False,
+                "clarification_question": None,
+                "clarification_options": [],
+            }
 
-        # Multiple distinct destinations found (e.g. Gents Toilet vs Ladies Toilet)
-        target_infos = [cls._to_target_info(r) for r in unique_matches[:4]]
-        options = [f"{m.name} ({cls._format_floor_label(m.floor, language)})" for m in target_infos]
-        clarification_q = cls._format_multi_clarification(target_infos, language)
-
-        return False, None, target_infos, True, clarification_q, options
-
-    @staticmethod
-    def _to_target_info(r: Dict[str, Any]) -> TargetRoomInfo:
-        return TargetRoomInfo(
-            id=str(r["id"]),
-            name=r.get("name", "Unknown Room"),
-            code=r.get("room_number", ""),
-            floor=int(r.get("floor", 0)),
-            x=float(r.get("x", 0.0)),
-            y=float(r.get("y", 0.0)),
-            category=r.get("category", "room"),
-            department=r.get("department") or "General",
-            node_id=r.get("node_id"),
-            description=r.get("description")
-        )
-
-    @classmethod
-    def _format_floor_label(cls, floor: int, language: str) -> str:
-        if floor == 0:
-            return "Ground Floor" if language == "en" else "Ground Floor (मंजिल 0)"
-        elif floor == 1:
-            return "1st Floor" if language == "en" else "1st Floor (मंजिल 1)"
-        elif floor == 2:
-            return "2nd Floor" if language == "en" else "2nd Floor (मंजिल 2)"
-        return f"Floor {floor}"
-
-    @classmethod
-    def _get_clarify_prompt(cls, language: str) -> str:
-        if language in ["hi", "hinglish"]:
-            return "Kripya batayein aap kis room, lab ya department jaana chahte hain?"
-        return "Please specify which room, lab, or department you would like to navigate to."
-
-    @classmethod
-    def _format_multi_clarification(cls, matches: List[TargetRoomInfo], language: str) -> str:
-        names = [f"{m.name} ({cls._format_floor_label(m.floor, language)})" for m in matches[:3]]
-        if language in ["hi", "hinglish"]:
-            return f"Aapke query ke liye multiple sthan mile hain: {', '.join(names)}. Kripya select karein."
-        return f"Multiple matching locations found: {', '.join(names)}. Please choose your destination."
+        target_infos = [cls.to_target_info(r) for r in unique_matches[:4]]
+        return {
+            "found": False,
+            "target": None,
+            "multiple_matches": target_infos,
+            "requires_clarification": True,
+            "clarification_question": cls.format_multi_clarification(target_infos, language),
+            "clarification_options": [
+                f"{m['name']} ({cls.format_floor_label(m['floor'], language)})"
+                for m in target_infos
+            ],
+        }

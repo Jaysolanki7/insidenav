@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Navigation,
-  MapPin,
   Footprints,
   ArrowRight,
   Search,
@@ -11,7 +10,7 @@ import {
   Pause,
   Radio,
 } from 'lucide-react';
-import { JIT_CORRIDORS } from '../../data/jitGroundFloorData';
+import { useNavigation } from '../../context/NavigationContext';
 
 /**
  * Verified Route Segments for Ground Floor:
@@ -57,30 +56,27 @@ const SCENE_NAMES = [
   'Live Navigation',
 ];
 
-export default function HeroFloorPlanPreview({
-  selectedStartingPoint = 'NODE_MAIN_ENTRANCE',
-  onSelectDestination,
-}) {
+export default function HeroFloorPlanPreview() {
   const navigate = useNavigate();
+  const { floorMapData } = useNavigation();
+  const corridors = floorMapData?.corridors || [];
   const containerRef = useRef(null);
 
   // Video-demo playback state
-  const [currentScene, setCurrentScene] = useState(0); // 0, 1, 2
+  const prefersReducedMotion =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [currentScene, setCurrentScene] = useState(prefersReducedMotion ? 2 : 0); // 0, 1, 2
   const [sceneElapsed, setSceneElapsed] = useState(0); // ms in current scene
-  const [isPlaying, setIsPlaying] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(!prefersReducedMotion);
   const [isInViewport, setIsInViewport] = useState(true);
-  const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [isReducedMotion, setIsReducedMotion] = useState(prefersReducedMotion);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
 
   // Check prefers-reduced-motion
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setIsReducedMotion(mq.matches);
-    if (mq.matches) {
-      setIsPlaying(false);
-      setCurrentScene(2);
-    }
     const listener = (e) => {
       setIsReducedMotion(e.matches);
       if (e.matches) {
@@ -530,7 +526,7 @@ export default function HeroFloorPlanPreview({
             fill="none"
             opacity="0.65"
           >
-            {JIT_CORRIDORS.map((run) => (
+            {corridors.map((run) => (
               <path
                 key={run.id}
                 d={run.points
@@ -549,7 +545,7 @@ export default function HeroFloorPlanPreview({
             fill="none"
             opacity="0.7"
           >
-            {JIT_CORRIDORS.map((run) => (
+            {corridors.map((run) => (
               <path
                 key={`line-${run.id}`}
                 d={run.points

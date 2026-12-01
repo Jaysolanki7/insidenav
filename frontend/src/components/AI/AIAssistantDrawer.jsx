@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import {
   Bot,
   Send,
@@ -8,16 +9,17 @@ import {
   MessageSquare,
   AlertCircle,
   RefreshCw,
-  Globe,
   MapPin,
   HelpCircle,
-  Cpu,
   Layers,
 } from 'lucide-react';
 import { useNavigation } from '../../context/NavigationContext';
 import { sendAIChat, fetchAIStatus } from '../../api/client';
+import ModalPortal from '../common/ModalPortal';
 
 export default function AIAssistantDrawer() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const {
     isAiOpen,
     setIsAiOpen,
@@ -29,13 +31,14 @@ export default function AIAssistantDrawer() {
     activeBuilding,
   } = useNavigation();
 
-  const [language, setLanguage] = useState('auto'); // 'auto', 'en', 'hi'
+  const [language, setLanguage] = useState('auto');
   const [aiStatus, setAiStatus] = useState(null);
+  const [pendingDestination, setPendingDestination] = useState(null);
   const [messages, setMessages] = useState([
     {
       id: 'welcome',
       sender: 'ai',
-      text: 'Namaste! Main aapka Nav AI Guide hoon. Real-time building data se kisi bhi room, lab, HOD office ya facility ke baare mein puchein.',
+      text: 'Namaste! Main aapka Nav AI Guide hoon. Batayein aapko kahan jaana hai (jaise "Mujhe HOD Civil ke paas jana hai") — main aapse starting point pooch kar map par route dikhaunga.',
       intent: 'general_question',
     },
   ]);
@@ -45,19 +48,18 @@ export default function AIAssistantDrawer() {
   const messagesEndRef = useRef(null);
   const inputRef = useRef(null);
 
-  // Check backend Nav AI system status on mount
   useEffect(() => {
     let isMounted = true;
     async function checkStatus() {
       try {
         const status = await fetchAIStatus();
         if (isMounted) setAiStatus(status);
-      } catch (err) {
+      } catch {
         if (isMounted) {
           setAiStatus({
-            ollama_available: false,
+            groq_available: false,
             provider_in_use: 'local_engine',
-            configured_model: 'qwen2.5:3b',
+            configured_model: 'qwen/qwen3.8-27b',
           });
         }
       }
@@ -68,7 +70,6 @@ export default function AIAssistantDrawer() {
     };
   }, []);
 
-  // Keyboard accessibility: ESC key closes panel
   useEffect(() => {
     const handleKeyDown = (e) => {
       if (e.key === 'Escape' && isAiOpen) {
@@ -79,7 +80,6 @@ export default function AIAssistantDrawer() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isAiOpen, setIsAiOpen]);
 
-  // Auto-scroll on new message
   useEffect(() => {
     if (isAiOpen) {
       const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
@@ -87,30 +87,70 @@ export default function AIAssistantDrawer() {
     }
   }, [messages, isAiOpen, isLoading]);
 
-  // Focus input when opened
   useEffect(() => {
     if (isAiOpen) {
       setTimeout(() => inputRef.current?.focus(), 150);
     }
   }, [isAiOpen]);
 
-  // Quick suggestion chips based on active language
   const suggestions =
     language === 'en'
       ? [
+          'Take me to HOD Civil',
           'Take me to UG LAB-2',
           'Where is the Principal Cabin?',
-          'Find nearest washroom',
           'Locate SBI Bank',
           'Avoid stairs (wheelchair route)',
         ]
       : [
-          'Mujhe Lab 12 jaana hai.',
+          'Mujhe HOD Civil ke paas jana hai.',
           'Principal Cabin kahan hai?',
           'SBI Bank branch kaha hai?',
-          'Nearest washroom dikhao.',
           'UG LAB-2 ka rasta batao.',
+          'Mujhe Lab 12 jaana hai.',
         ];
+
+  const handleTriggerNavigation = async (target, originTarget = null) => {
+    if (!target) return;
+
+    const targetFloor = Number(target.floor ?? 0);
+    setCurrentFloor(targetFloor);
+
+    const roomObj = {
+      id: target.id,
+      room_number: target.code,
+      number: target.code,
+      name: target.name,
+      category: target.category,
+      department: target.department,
+      floor: targetFloor,
+      doorNode: target.node_id || target.doorNode || target.id,
+      node_id: target.node_id || target.doorNode || target.id,
+      x: target.x,
+      y: target.y,
+    };
+
+    const startOverride = originTarget
+      ? {
+          id: originTarget.node_id || originTarget.id,
+          name: originTarget.name,
+          x: originTarget.x,
+          y: originTarget.y,
+          floor: Number(originTarget.floor ?? 0),
+          roomId: originTarget.id,
+          isQR: false,
+        }
+      : null;
+
+    setSelectedRoom(roomObj);
+    await navigateTo(roomObj, null, startOverride);
+    setPendingDestination(null);
+    setIsAiOpen(false);
+
+    if (location.pathname !== '/map') {
+      navigate('/map');
+    }
+  };
 
   const handleSend = async (textToSend = input) => {
     const queryText = textToSend.trim();
@@ -134,8 +174,15 @@ export default function AIAssistantDrawer() {
         currentFloor,
         language,
         startNode?.id || 'NODE_MAIN_ENTRANCE',
-        activeBuilding || 'jit-college-main'
+        activeBuilding || 'jit-college-main',
+        pendingDestination
       );
+
+      if (response.needs_origin && response.navigation_target) {
+        setPendingDestination(response.navigation_target);
+      } else if (response.ready_to_navigate || response.intent === 'stop_navigation') {
+        setPendingDestination(null);
+      }
 
       const aiMsg = {
         id: (Date.now() + 1).toString(),
@@ -143,7 +190,10 @@ export default function AIAssistantDrawer() {
         text: response.reply,
         intent: response.intent,
         found: response.found,
+        originTarget: response.origin_target,
         targetRoom: response.navigation_target,
+        needsOrigin: response.needs_origin,
+        readyToNavigate: response.ready_to_navigate,
         multipleMatches: response.multiple_matches,
         requiresClarification: response.requires_clarification,
         clarificationOptions: response.clarification_options,
@@ -153,6 +203,12 @@ export default function AIAssistantDrawer() {
       };
 
       setMessages((prev) => [...prev, aiMsg]);
+
+      if (response.ready_to_navigate && response.navigation_target && response.origin_target) {
+        setTimeout(() => {
+          handleTriggerNavigation(response.navigation_target, response.origin_target);
+        }, 450);
+      }
     } catch (err) {
       console.warn('Nav AI request notice:', err);
       setErrorState('Could not reach Nav AI backend. Please verify backend is running on port 8000.');
@@ -172,39 +228,12 @@ export default function AIAssistantDrawer() {
     }
   };
 
-  const handleTriggerNavigation = (target) => {
-    if (!target) return;
-
-    // 1. Switch to target floor
-    setCurrentFloor(target.floor);
-
-    // 2. Build room object compatible with floor map renderer
-    const roomObj = {
-      id: target.id,
-      room_number: target.code,
-      name: target.name,
-      category: target.category,
-      department: target.department,
-      floor: target.floor,
-      x: target.x,
-      y: target.y,
-      node: { x: target.x, y: target.y, floor: target.floor, id: target.id },
-    };
-
-    setSelectedRoom(roomObj);
-    navigateTo(roomObj);
-
-    // 3. Close AI drawer to highlight map route
-    setIsAiOpen(false);
-  };
-
   const handleClarificationChoice = (choiceText) => {
     handleSend(choiceText);
   };
 
   return (
-    <>
-      {/* Floating Assistant Button (Always available on screen when drawer is closed) */}
+    <ModalPortal>
       {!isAiOpen && (
         <button
           type="button"
@@ -218,32 +247,27 @@ export default function AIAssistantDrawer() {
           </div>
           <span>Nav AI</span>
           <span className="hidden md:inline-block text-[10px] bg-emerald-950/60 text-emerald-200 border border-emerald-400/30 px-1.5 py-0.5 rounded-full font-mono">
-            {aiStatus?.provider_in_use === 'ollama' ? 'Ollama' : 'Local'}
+            {aiStatus?.provider_in_use === 'groq' ? 'Groq' : 'Local'}
           </span>
         </button>
       )}
 
-      {/* Main Drawer Container */}
       {isAiOpen && (
         <>
-          {/* Backdrop on mobile */}
           <div
             className="fixed inset-0 z-40 bg-slate-950/60 backdrop-blur-xs sm:hidden"
             onClick={() => setIsAiOpen(false)}
             aria-hidden="true"
           />
 
-          {/* Assistant Panel: Right-side Drawer on Desktop, Bottom Sheet on Mobile */}
           <aside
             aria-label="Nav AI Assistant Panel"
             className="fixed bottom-0 right-0 sm:top-0 z-50 w-full sm:w-[420px] h-[85vh] sm:h-screen bg-slate-900 border-t sm:border-t-0 sm:border-l border-emerald-500/30 rounded-t-3xl sm:rounded-none shadow-2xl flex flex-col overflow-hidden drawer-enter"
           >
-            {/* Mobile Drag Handle */}
             <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-slate-950">
               <div className="w-12 h-1.5 bg-slate-700 rounded-full" />
             </div>
 
-            {/* Header */}
             <div className="p-3.5 sm:p-4 bg-slate-950 border-b border-slate-800 flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 bg-gradient-to-tr from-emerald-600 to-teal-500 text-white rounded-xl shadow-md">
@@ -254,20 +278,22 @@ export default function AIAssistantDrawer() {
                     <h3 className="font-extrabold text-white text-sm tracking-tight">Nav AI</h3>
                     <span className="text-[10px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-1.5 py-0.2 rounded-full font-semibold flex items-center gap-1">
                       <Sparkles className="w-2.5 h-2.5 text-emerald-400" />
-                      <span>{aiStatus?.provider_in_use === 'ollama' ? 'Ollama LLM' : 'Zero-Budget AI'}</span>
+                      <span>
+                        {aiStatus?.provider_in_use === 'groq' ? 'Groq LLM' : 'Local AI'}
+                      </span>
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-400 flex items-center gap-1">
                     <span>Ground-Truth Navigation</span>
                     <span>•</span>
-                    <span className="text-emerald-400/90 font-medium">Verified Records</span>
+                    <span className="text-emerald-400/90 font-medium">
+                      {pendingDestination ? `To: ${pendingDestination.name}` : 'Verified Records'}
+                    </span>
                   </p>
                 </div>
               </div>
 
-              {/* Language Selector & Close */}
               <div className="flex items-center gap-2">
-                {/* Language pills */}
                 <div className="bg-slate-900 border border-slate-700/80 rounded-lg p-0.5 flex items-center text-[11px]">
                   <button
                     type="button"
@@ -312,7 +338,6 @@ export default function AIAssistantDrawer() {
               </div>
             </div>
 
-            {/* Error Notification Banner if disconnected */}
             {errorState && (
               <div className="px-4 py-2 bg-rose-950/60 border-b border-rose-800/60 text-xs text-rose-300 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
@@ -330,7 +355,6 @@ export default function AIAssistantDrawer() {
               </div>
             )}
 
-            {/* Messages Stream */}
             <div className="flex-1 p-3.5 sm:p-4 overflow-y-auto space-y-3.5 bg-slate-900/60">
               {messages.map((msg) => (
                 <div
@@ -348,7 +372,6 @@ export default function AIAssistantDrawer() {
                   >
                     <p className="whitespace-pre-wrap">{msg.text}</p>
 
-                    {/* Verified Destination Card */}
                     {msg.targetRoom && (
                       <div className="mt-2.5 pt-2 border-t border-slate-700/60 space-y-2">
                         <div className="bg-slate-900/80 border border-emerald-500/30 rounded-xl p-2.5 flex items-center justify-between gap-3">
@@ -376,19 +399,24 @@ export default function AIAssistantDrawer() {
 
                         <button
                           type="button"
-                          onClick={() => handleTriggerNavigation(msg.targetRoom)}
+                          onClick={() => handleTriggerNavigation(msg.targetRoom, msg.originTarget)}
                           className="w-full text-xs bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition-all duration-200 shadow-md shadow-emerald-950/50 cursor-pointer btn-interactive"
                         >
                           <Navigation className="w-3.5 h-3.5" />
-                          <span>Start Navigation to {msg.targetRoom.name}</span>
+                          <span>
+                            {msg.originTarget
+                              ? `Show Route from ${msg.originTarget.name}`
+                              : `Start Navigation from ${startNode?.name || 'Main Entrance'}`}
+                          </span>
                         </button>
                       </div>
                     )}
 
-                    {/* Clarification Options Chips (when multiple locations match) */}
-                    {msg.requiresClarification && msg.clarificationOptions && (
+                    {(msg.needsOrigin || msg.requiresClarification) && msg.clarificationOptions && (
                       <div className="mt-2.5 pt-2 border-t border-slate-700/60 space-y-1.5">
-                        <p className="text-[11px] font-semibold text-emerald-300">Choose destination:</p>
+                        <p className="text-[11px] font-semibold text-emerald-300">
+                          {msg.needsOrigin ? 'Select where you are standing (or type any room):' : 'Choose destination:'}
+                        </p>
                         <div className="flex flex-wrap gap-1.5">
                           {msg.clarificationOptions.map((opt, i) => (
                             <button
@@ -408,17 +436,15 @@ export default function AIAssistantDrawer() {
                 </div>
               ))}
 
-              {/* Typing / Loading indicator */}
               {isLoading && (
                 <div className="flex items-center gap-2 text-xs text-emerald-400 bg-slate-800/80 p-3 rounded-2xl border border-slate-700/60 w-fit animate-pulse panel-enter-up">
                   <Bot className="w-4 h-4 animate-spin text-emerald-400" />
-                  <span>Nav AI interpreting query & verifying records...</span>
+                  <span>Nav AI interpreting query &amp; verifying records...</span>
                 </div>
               )}
               <div ref={messagesEndRef} />
             </div>
 
-            {/* Quick Prompt Suggestions */}
             <div className="px-3 py-2 bg-slate-950/90 border-t border-slate-800/80">
               <div className="flex items-center gap-1.5 overflow-x-auto pb-1 text-xs scrollbar-none">
                 <span className="text-[10px] text-slate-500 font-semibold uppercase tracking-wider shrink-0 mr-1 flex items-center gap-1">
@@ -439,7 +465,6 @@ export default function AIAssistantDrawer() {
               </div>
             </div>
 
-            {/* Input Form */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -451,9 +476,11 @@ export default function AIAssistantDrawer() {
                 ref={inputRef}
                 type="text"
                 placeholder={
-                  language === 'en'
-                    ? 'Ask Nav AI (e.g., Take me to UG LAB-2)...'
-                    : 'Nav AI se puchein (jaise: Mujhe Lab 12 jaana hai)...'
+                  pendingDestination
+                    ? `Where are you standing? (for ${pendingDestination.name})...`
+                    : language === 'en'
+                    ? 'Ask Nav AI (e.g., Take me to HOD Civil)...'
+                    : 'Nav AI se puchein (jaise: Mujhe HOD Civil jana hai)...'
                 }
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -471,6 +498,6 @@ export default function AIAssistantDrawer() {
           </aside>
         </>
       )}
-    </>
+    </ModalPortal>
   );
 }

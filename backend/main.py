@@ -1,36 +1,42 @@
+from contextlib import asynccontextmanager
+import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from app.config import settings
-from app.api.v1.router import api_router
+from app.config.db import connect_db, disconnect_db
+from app.config.env import settings
+from app.controllers.health_controller import get_root
+from app.routes.router import api_router
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    connect_db()
+    yield
+    disconnect_db()
+
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
-    description="InsideNav - AI-Powered Indoor Building Navigation System API",
-    docs_url="/docs",
-    redoc_url="/redoc"
+    lifespan=lifespan,
 )
 
-# Configure CORS for mobile browser and frontend access
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Allows local dev frontend at http://localhost:5173
-    allow_credentials=True,
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# Include API Router
+app.add_api_route("/", get_root, methods=["GET"], tags=["Root"])
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
-@app.get("/")
-def root():
-    return {
-        "message": "Welcome to InsideNav Indoor Navigation API",
-        "health_check": f"{settings.API_V1_STR}/health",
-        "documentation": "/docs"
-    }
 
 if __name__ == "__main__":
-    import uvicorn
-    uvicorn.run("main:app", host=settings.HOST, port=settings.PORT, reload=True)
+    uvicorn.run(
+        "main:app",
+        host=settings.HOST,
+        port=settings.PORT,
+        reload=False,
+    )

@@ -1,9 +1,7 @@
 /**
  * InsideNav - Indoor Location Provider Architecture
- * Enforces verifiable, stable indoor positioning without fake GPS drift.
+ * Enforces verifiable, stable indoor positioning resolved against backend floor nodes.
  */
-
-import { JIT_NAVIGATION_NODES } from '../data/jitGroundFloorData';
 
 export class BaseLocationProvider {
   constructor(name) {
@@ -32,32 +30,41 @@ export class BaseLocationProvider {
   }
 }
 
-/**
- * QRLocationProvider (Authoritative for Phase 2)
- * Accurate, zero-drift starting point determined by physical QR code scan or landmark selection.
- */
 export class QRLocationProvider extends BaseLocationProvider {
   constructor() {
     super('QR_LOCATION_PROVIDER');
     this.currentLocation = null;
+    this.nodesById = {};
   }
 
   isAvailable() {
     return true;
   }
 
-  setLocationFromQR(qrCodeOrNodeId) {
+  setNodes(nodesList = []) {
+    const map = {};
+    for (const node of nodesList) {
+      if (node?.id) {
+        map[node.id] = node;
+      }
+    }
+    this.nodesById = map;
+  }
+
+  setLocationFromQR(qrCodeOrNodeId, nodesOverride = null) {
     if (!qrCodeOrNodeId) return null;
 
-    // Check direct matching in JIT navigation nodes
-    let matchedNode = JIT_NAVIGATION_NODES[qrCodeOrNodeId];
+    const nodes = nodesOverride?.length
+      ? Object.fromEntries(nodesOverride.map((n) => [n.id, n]))
+      : this.nodesById;
+
+    let matchedNode = nodes[qrCodeOrNodeId] || null;
 
     if (!matchedNode) {
-      // Fuzzy search across node ids and names
       const searchKey = qrCodeOrNodeId.toLowerCase().replace(/[-_]/g, '');
-      for (const [nodeId, node] of Object.entries(JIT_NAVIGATION_NODES)) {
+      for (const [nodeId, node] of Object.entries(nodes)) {
         const cleanNodeId = nodeId.toLowerCase().replace(/[-_]/g, '');
-        const cleanNodeName = node.name.toLowerCase().replace(/[-_\s]/g, '');
+        const cleanNodeName = (node.name || '').toLowerCase().replace(/[-_\s]/g, '');
         if (cleanNodeId.includes(searchKey) || cleanNodeName.includes(searchKey)) {
           matchedNode = node;
           break;
@@ -66,8 +73,13 @@ export class QRLocationProvider extends BaseLocationProvider {
     }
 
     if (!matchedNode) {
-      // Default to Main Entrance
-      matchedNode = JIT_NAVIGATION_NODES.NODE_MAIN_ENTRANCE;
+      matchedNode = nodes.NODE_MAIN_ENTRANCE || {
+        id: qrCodeOrNodeId,
+        name: qrCodeOrNodeId === 'NODE_MAIN_ENTRANCE' ? 'Main Entrance Porch' : qrCodeOrNodeId,
+        x: 462,
+        y: 336,
+        floor: 0,
+      };
     }
 
     this.currentLocation = {
@@ -75,7 +87,7 @@ export class QRLocationProvider extends BaseLocationProvider {
       name: matchedNode.name,
       x: matchedNode.x,
       y: matchedNode.y,
-      floor: 0,
+      floor: matchedNode.floor ?? 0,
       provider: 'QR',
       timestamp: new Date().toISOString(),
     };
@@ -92,15 +104,12 @@ export class QRLocationProvider extends BaseLocationProvider {
   }
 }
 
-/**
- * Future Provider Placeholders (Phase 3+)
- */
 export class BLELocationProvider extends BaseLocationProvider {
   constructor() {
     super('BLE_LOCATION_PROVIDER');
   }
   isAvailable() {
-    return false; // Reserved for future BLE beacon triangulation
+    return false;
   }
 }
 
@@ -109,7 +118,7 @@ export class WiFiLocationProvider extends BaseLocationProvider {
     super('WIFI_LOCATION_PROVIDER');
   }
   isAvailable() {
-    return false; // Reserved for future 802.11mc FTM RTT positioning
+    return false;
   }
 }
 
@@ -118,9 +127,8 @@ export class SensorLocationProvider extends BaseLocationProvider {
     super('SENSOR_LOCATION_PROVIDER');
   }
   isAvailable() {
-    return false; // Reserved for future IMU Pedestrian Dead Reckoning
+    return false;
   }
 }
 
-// Default exported singleton
 export const qrLocationProvider = new QRLocationProvider();

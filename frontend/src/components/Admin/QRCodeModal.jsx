@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
 import { QrCode, Download, Copy, X, Check, Building2, MapPin, Sparkles } from 'lucide-react';
+import ModalPortal from '../common/ModalPortal';
 
 export default function QRCodeModal({ isOpen, onClose }) {
   const [selectedBuilding, setSelectedBuilding] = useState('jit-college-main');
@@ -60,8 +61,15 @@ export default function QRCodeModal({ isOpen, onClose }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 modal-backdrop">
-      <div className="w-full max-w-lg bg-slate-900 border border-indigo-500/40 rounded-3xl p-6 shadow-2xl space-y-5 relative panel-enter-scale">
+    <ModalPortal>
+      <div
+        className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-start justify-center p-4 pt-8 sm:pt-14 overflow-y-auto modal-backdrop"
+        onClick={onClose}
+      >
+        <div
+          className="w-full max-w-lg bg-slate-900 border border-indigo-500/40 rounded-3xl p-6 shadow-2xl space-y-5 relative max-h-[calc(100dvh-4rem)] overflow-y-auto panel-enter-scale"
+          onClick={(e) => e.stopPropagation()}
+        >
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -157,5 +165,6 @@ export default function QRCodeModal({ isOpen, onClose }) {
         </div>
       </div>
     </div>
+    </ModalPortal>
   );
 }

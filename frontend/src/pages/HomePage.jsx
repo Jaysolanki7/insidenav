@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import {
   Search,
-  MapPin,
   ArrowRight,
   Building2,
   Navigation,
@@ -12,25 +11,15 @@ import {
   Clock,
   History,
   X,
-  Footprints,
-  CheckCircle2,
   Sparkles,
-  Route,
-  ScanLine,
   Bot,
   Volume2,
   Glasses,
-  Star,
   ChevronRight,
-  Map,
-  HelpCircle,
   Lock,
 } from 'lucide-react';
 import { useNavigation } from '../context/NavigationContext';
-import {
-  JIT_GROUND_FLOOR_ROOMS,
-  searchJITRooms,
-} from '../data/jitGroundFloorData';
+import { searchRooms } from '../api/client';
 import InsideNavLogo from '../components/common/InsideNavLogo';
 import HeroFloorPlanPreview from '../components/common/HeroFloorPlanPreview';
 import RevealOnScroll, { RevealGroup } from '../components/common/RevealOnScroll';
@@ -44,71 +33,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 if (typeof window !== 'undefined') {
   gsap.registerPlugin(ScrollTrigger);
 }
-
-// ── Verified campus buildings ──────────────────────────────────────────────
-const CAMPUS_BUILDINGS = [
-  {
-    id: 'jit-college-main',
-    name: 'J.I.T. College',
-    fullName: 'Jaipur Institute of Technology — Main Building',
-    floors: ['Ground Floor (G)', '1st Floor', '2nd Floor'],
-    mapsLive: 3,
-    totalFloors: 3,
-    status: 'live',
-    desc: 'Full 3-floor indoor navigation with 76+ verified rooms, corridor routing and live QR anchoring across 5 building blocks.',
-    icon: '🏛️',
-    code: 'JIT/P/2–4',
-  },
-  {
-    id: 'symd-college',
-    name: 'S.Y.M.D. College',
-    fullName: 'S.Y.M.D. Ayurvedic College',
-    floors: ['Ground Floor', '1st Floor', '2nd Floor'],
-    mapsLive: 0,
-    totalFloors: 3,
-    status: 'soon',
-    desc: 'Floor plan data is being digitised from architectural drawings. Navigation will be available once verification is complete.',
-    icon: '🏥',
-    code: 'SYMD/P/1–3',
-  },
-  {
-    id: 'jry-pharmacy-college',
-    name: 'JRY Pharmacy College',
-    fullName: 'JRY College of Pharmacy',
-    floors: ['Ground Floor', '1st Floor', '2nd Floor'],
-    mapsLive: 0,
-    totalFloors: 3,
-    status: 'soon',
-    desc: 'Corridor geometry and room data awaiting architectural verification. Campus expansion is planned.',
-    icon: '💊',
-    code: 'JRY/P/1–3',
-  },
-];
-
-// ── How it works steps ─────────────────────────────────────────────────────
-const HOW_IT_WORKS = [
-  {
-    step: '01',
-    icon: ScanLine,
-    title: 'Scan QR Anchor',
-    desc: 'Find a physical QR code at any building entrance or corridor intersection. One scan locks your exact location — no GPS required.',
-    highlight: 'Zero GPS drift',
-  },
-  {
-    step: '02',
-    icon: Search,
-    title: 'Select Destination',
-    desc: 'Search by room number, name, department, or category. All 76+ verified J.I.T. rooms are available instantly with one keystroke.',
-    highlight: 'Instant autocomplete',
-  },
-  {
-    step: '03',
-    icon: Route,
-    title: 'Follow the Route',
-    desc: 'Get deterministic Dijkstra shortest-path directions through verified corridors. Distance in metres, time estimate, and turn-by-turn milestones.',
-    highlight: 'Turn-by-turn guidance',
-  },
-];
 
 // ── Feature cards ──────────────────────────────────────────────────────────
 const FEATURES = [
@@ -156,44 +80,73 @@ const FEATURES = [
   },
 ];
 
-// ── Floor explorer entries ─────────────────────────────────────────────────
-const FLOOR_EXPLORER = [
-  {
-    floor: 0,
-    name: 'Ground Floor',
-    label: 'G',
-    roomCount: '76+',
-    highlights: ['Principal Cabin', 'SBI Bank', 'Main Office', 'Central Enatrium'],
-    color: '#38BDF8',
-  },
-  {
-    floor: 1,
-    name: '1st Floor',
-    label: '1',
-    roomCount: '70+',
-    highlights: ['Computer Lab', 'Faculty Rooms', 'Staff Room', 'Library'],
-    color: '#2DD4BF',
-  },
-  {
-    floor: 2,
-    name: '2nd Floor',
-    label: '2',
-    roomCount: '65+',
-    highlights: ['PG Labs', 'UG Labs', 'Diploma Rooms', 'Seminar Hall'],
-    color: '#818CF8',
-  },
-];
-
 export default function HomePage() {
   const navigate = useNavigate();
-  const { setStartFromQR, setSelectedRoom, navigateTo } = useNavigation();
+  const { setSelectedRoom, navigateTo, availableBuildings, allRooms } = useNavigation();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState([]);
   const [isSearchFocused, setIsSearchFocused] = useState(false);
-  const [recentSearches, setRecentSearches] = useState([]);
-  const [selectedStartingPoint, setSelectedStartingPoint] = useState('NODE_MAIN_ENTRANCE');
-  const [activeFloor, setActiveFloor] = useState(0);
+  const [recentSearches, setRecentSearches] = useState(() => {
+    try {
+      const stored = localStorage.getItem('insidenav_recent_searches');
+      return stored ? JSON.parse(stored).slice(0, 5) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSearchResults([]);
+      return;
+    }
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        const res = await searchRooms(trimmed);
+        if (active) setSearchResults((res || []).slice(0, 8));
+      } catch {
+        if (active) setSearchResults([]);
+      }
+    }, 120);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchQuery]);
+
+  const campusBuildings = useMemo(() => {
+    return (availableBuildings || [])
+      .filter((b) => b.code !== 'xyz-hospital')
+      .map((b) => ({
+        id: b.code || b.id,
+        name: b.short_name || b.name,
+        fullName: b.name,
+        floors: (b.floors || []).map((f) => f.floor_name),
+        mapsLive: b.maps_live ?? 0,
+        totalFloors: b.total_floors ?? 1,
+        status: b.status || 'live',
+        desc: b.description || '',
+        icon: b.icon || '🏛️',
+        code: b.code_label || b.code,
+      }));
+  }, [availableBuildings]);
+
+  const floorExplorer = useMemo(() => {
+    const jit = (availableBuildings || []).find((b) => b.code === 'jit-college-main');
+    if (!jit?.floors?.length) return [];
+    return jit.floors.map((f) => ({
+      floor: f.floor_number,
+      name: f.floor_name,
+      label: f.floor_number === 0 ? 'G' : String(f.floor_number),
+      status: f.status || (f.floor_number === 0 ? 'live' : 'upcoming'),
+      roomCount: f.status === 'upcoming' ? 'Upcoming' : f.room_count_label || String(f.total_rooms || 0),
+      highlights: f.highlights || [],
+      color: f.color || '#38BDF8',
+    }));
+  }, [availableBuildings]);
 
   const searchContainerRef = useRef(null);
   const heroRef = useRef(null);
@@ -251,20 +204,6 @@ export default function HomePage() {
     return () => ctx.revert();
   }, []);
 
-  // Load recent searches
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem('insidenav_recent_searches');
-      if (stored) setRecentSearches(JSON.parse(stored).slice(0, 5));
-    } catch { /* safe */ }
-  }, []);
-
-  // Live search
-  useEffect(() => {
-    if (!searchQuery.trim()) { setSearchResults([]); return; }
-    setSearchResults(searchJITRooms(searchQuery).slice(0, 8));
-  }, [searchQuery]);
-
   // Click-outside handler
   useEffect(() => {
     const handler = (e) => {
@@ -304,7 +243,7 @@ export default function HomePage() {
     recordRecentSearch(room);
     setSelectedRoom(room);
     navigateTo(room);
-    navigate(`/map?qr=${selectedStartingPoint}&dest=${room.doorNode || room.id}`);
+    navigate(`/map?qr=NODE_MAIN_ENTRANCE&dest=${room.doorNode || room.id}`);
   };
 
   const featureStatusColors = {
@@ -474,13 +413,13 @@ export default function HomePage() {
                             Clear
                           </button>
                         </div>
-                        {recentSearches.map((item, idx) => (
+                        {recentSearches.map((item) => (
                           <button
                             key={item.id}
                             type="button"
                             onClick={() => {
-                              const full = JIT_GROUND_FLOOR_ROOMS.find((r) => r.id === item.id);
-                              if (full) handleSelectDestination(full);
+                              const full = allRooms.find((r) => r.id === item.id) || item;
+                              handleSelectDestination(full);
                             }}
                             className="w-full text-left px-4 py-2 hover:bg-white/5 transition-colors flex items-center gap-2.5 text-sm cursor-pointer"
                           >
@@ -509,7 +448,6 @@ export default function HomePage() {
                   style={{ background: 'radial-gradient(ellipse at center, rgba(56,189,248,0.08) 0%, transparent 70%)' }}
                 />
                 <HeroFloorPlanPreview
-                  selectedStartingPoint={selectedStartingPoint}
                   onSelectDestination={handleSelectDestination}
                 />
               </div>
@@ -544,7 +482,7 @@ export default function HomePage() {
           </RevealOnScroll>
 
           <RevealGroup className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {CAMPUS_BUILDINGS.map((building) => (
+            {campusBuildings.map((building) => (
               <div
                 key={building.id}
                 className="card-light-premium rounded-2xl p-6 flex flex-col"
@@ -645,7 +583,6 @@ export default function HomePage() {
           <RevealOnScroll>
             <div className="max-w-4xl mx-auto">
               <HeroFloorPlanPreview
-                selectedStartingPoint={selectedStartingPoint}
                 onSelectDestination={handleSelectDestination}
               />
             </div>
@@ -668,30 +605,39 @@ export default function HomePage() {
                 Explore Every Floor
               </AnimatedText>
               <p className="mt-3 text-slate-500 max-w-lg mx-auto text-sm leading-relaxed">
-                All three floors of J.I.T. College are mapped with architectural linework and verified corridor routing.
+                Ground Floor of J.I.T. College is live with architectural linework and verified corridor routing. 1st and 2nd Floor maps are upcoming.
               </p>
             </div>
           </RevealOnScroll>
 
           <RevealGroup className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {FLOOR_EXPLORER.map(({ floor, name, label, roomCount, highlights, color }) => (
+            {floorExplorer.map(({ floor, name, label, status, roomCount, highlights, color }) => {
+              const isUpcoming = status === 'upcoming' || floor !== 0;
+              return (
               <div
                 key={floor}
                 className="card-light-premium rounded-2xl p-6 cursor-pointer"
                 onClick={() => navigate(`/map?floor=${floor}`)}
               >
                 {/* Floor indicator */}
-                <div className="flex items-center gap-3 mb-5">
-                  <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center font-heading font-bold text-lg text-white"
-                    style={{ background: `linear-gradient(135deg, ${color}33, ${color}22)`, border: `1px solid ${color}44`, color }}
-                  >
-                    {label}
+                <div className="flex items-center justify-between gap-3 mb-5">
+                  <div className="flex items-center gap-3">
+                    <div
+                      className="w-10 h-10 rounded-xl flex items-center justify-center font-heading font-bold text-lg text-white"
+                      style={{ background: `linear-gradient(135deg, ${color}33, ${color}22)`, border: `1px solid ${color}44`, color }}
+                    >
+                      {label}
+                    </div>
+                    <div>
+                      <div className="font-heading font-bold text-slate-900 text-sm">{name}</div>
+                      <div className="text-xs text-slate-400">
+                        {isUpcoming ? 'Upcoming' : `${roomCount} verified rooms`}
+                      </div>
+                    </div>
                   </div>
-                  <div>
-                    <div className="font-heading font-bold text-slate-900 text-sm">{name}</div>
-                    <div className="text-xs text-slate-400">{roomCount} verified rooms</div>
-                  </div>
+                  <span className={isUpcoming ? 'status-soon' : 'status-live'}>
+                    {isUpcoming ? 'Upcoming' : 'Live'}
+                  </span>
                 </div>
 
                 {/* Highlights */}
@@ -708,11 +654,12 @@ export default function HomePage() {
                   className="inline-flex items-center gap-1.5 text-xs font-semibold transition-colors"
                   style={{ color }}
                 >
-                  Explore Floor
+                  {isUpcoming ? 'Upcoming' : 'Explore Floor'}
                   <ChevronRight className="w-3.5 h-3.5" />
                 </div>
               </div>
-            ))}
+              );
+            })}
           </RevealGroup>
         </div>
       </section>
