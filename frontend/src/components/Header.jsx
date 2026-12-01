@@ -10,6 +10,7 @@ import {
   Compass,
 } from "lucide-react";
 import { useNavigation } from "../context/NavigationContext";
+import AboutModal from "./common/AboutModal";
 
 export default function Header() {
   const {
