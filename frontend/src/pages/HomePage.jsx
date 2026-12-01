@@ -20,7 +20,6 @@ import {
 } from 'lucide-react';
 import { useNavigation } from '../context/NavigationContext';
 import { searchRooms } from '../api/client';
-import InsideNavLogo from '../components/common/InsideNavLogo';
 import HeroFloorPlanPreview from '../components/common/HeroFloorPlanPreview';
 import RevealOnScroll, { RevealGroup } from '../components/common/RevealOnScroll';
 import AnimatedText from '../components/common/AnimatedText';
@@ -773,7 +772,7 @@ export default function HomePage() {
             <div>
               <div className="flex items-center gap-2.5 mb-4">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center shadow-lg">
-                  <InsideNavLogo size={22} />
+
                 </div>
                 <div>
                   <div className="font-heading font-bold text-base tracking-tight">
