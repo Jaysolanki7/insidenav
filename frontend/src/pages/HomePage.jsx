@@ -771,9 +771,7 @@ export default function HomePage() {
             {/* Brand */}
             <div>
               <div className="flex items-center gap-2.5 mb-4">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-teal-500 flex items-center justify-center shadow-lg">
 
-                </div>
                 <div>
                   <div className="font-heading font-bold text-base tracking-tight">
                     Inside<span className="text-sky-400">Nav</span>
