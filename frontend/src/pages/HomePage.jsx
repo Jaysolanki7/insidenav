@@ -827,17 +827,14 @@ export default function HomePage() {
           {/* Bottom bar */}
           <div className="pt-6 border-t border-[#1E3454] flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-600">
             <span>
-              Drawing reference: JIT/P/2–4 · Lawkesh Tiwari Architects P. Ltd., Indore
+              Drawing reference: JIT/MAP
             </span>
             <span>
-              Deterministic Indoor Navigation · Ground Floor 4,406 m²
+              Deterministic Indoor Navigation · Ground Floor
             </span>
           </div>
         </div>
       </footer>
-
-      {/* Nav AI Floating Assistant & Panel */}
-      <AIAssistantDrawer />
     </div>
   );
 }
