@@ -224,7 +224,6 @@ export default function MapPage() {
           isOpen={showStartModal}
           onClose={() => setShowStartModal(false)}
         />
-        <AIAssistantDrawer />
       </main>
     </div>
   );
